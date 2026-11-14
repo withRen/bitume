@@ -1,0 +1,512 @@
+<title>Bitume UI v1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;1,800&family=Saira:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<style>
+/* Layout : planche de travail en bandes (comme la charte), une bande par étape de conception ; les wireframes sont dessinés en unités de conteneur pour rester à l'échelle. Monde sombre unique, comme la charte. */
+:root{
+  color-scheme:dark;
+  --asphalte:#0d0d0d; --bitume:#1a1a1a; --route:#262626; --ligne:#333333;
+  --beton:#8c8c87; --craie:#f5f5f0; --sodium:#ff6b35; --sodium-sombre:#d9481a; --nuit:#1c3341;
+  --ok:#7fb069; --alerte:#e3b23c; --grille:#d9483b;
+  --carte:#121212; --carte-rue:#242424; --carte-bloc:#171717;
+  --f-display:"Saira Condensed","Arial Narrow",sans-serif;
+  --f-body:"Saira",system-ui,sans-serif;
+  --f-data:"Share Tech Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--asphalte);color:var(--craie);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.band{border-top:1px solid var(--ligne)}
+.in{max-width:1180px;margin:0 auto;padding-block:48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+.lbl{font-family:var(--f-data);font-size:12px;letter-spacing:.08em;color:var(--beton);text-transform:uppercase}
+h1,h2{font-family:var(--f-display);font-style:italic;font-weight:800;text-transform:uppercase;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,76px)}
+h2{font-size:clamp(28px,4.2vw,42px)}
+h3{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:18px;margin:0;letter-spacing:.04em}
+p{margin:0;max-width:68ch}
+.muted{color:var(--beton)}
+.data{font-family:var(--f-data)}
+.sod{color:var(--sodium)}
+.lead{font-size:17px;max-width:62ch}
+.hud{display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--f-data);font-size:12.5px;color:var(--beton)}
+.hud b{color:var(--craie);font-weight:400}
+.wm{width:clamp(170px,26vw,260px);height:auto;display:block}
+.road{height:5px;background:repeating-linear-gradient(90deg,var(--craie) 0 48px,transparent 48px 80px);opacity:.16}
+
+/* principes */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1px;background:var(--ligne);border:1px solid var(--ligne)}
+.rule{background:var(--asphalte);padding:22px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rule .k{font-family:var(--f-data);font-size:12px;color:var(--sodium)}
+.rule p{color:var(--beton);font-size:14.5px}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.route{background:var(--bitume);border:1px solid var(--ligne);border-radius:2px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.route .path{font-family:var(--f-data);font-size:13px;color:var(--sodium)}
+.route ul{margin:0;padding-left:18px;color:var(--beton);font-size:14px;display:flex;flex-direction:column;gap:4px}
+.route ul b{color:var(--craie);font-weight:500}
+.route .ov{border-top:1px dashed var(--ligne);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.global{border:1px dashed var(--ligne);border-radius:2px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;color:var(--beton)}
+.global b{color:var(--craie);font-weight:500}
+
+/* parcours */
+.flows{display:flex;flex-direction:column;gap:18px}
+.flow{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px 20px;align-items:start}
+@media (max-width:700px){.flow{grid-template-columns:1fr}}
+.flow h3{padding-top:6px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:var(--bitume);border:1px solid var(--ligne);border-radius:2px;padding:6px 10px;font-size:13.5px;display:flex;gap:8px;align-items:baseline}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--f-data);font-size:11px;color:var(--sodium)}
+.steps li.hot{border-color:var(--sodium)}
+
+/* planches */
+.board{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+@media (max-width:980px){.board{grid-template-columns:1fr}.board .mob{justify-self:center}}
+.board.solo{grid-template-columns:minmax(0,1fr)}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 28px;margin:0;padding:0;list-style:none;counter-reset:n}
+.notes li{counter-increment:n;display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px;font-size:14px;color:var(--beton)}
+.notes li::before{content:counter(n);font-family:var(--f-data);font-size:12px;color:var(--asphalte);background:var(--sodium);width:18px;height:18px;display:grid;place-items:center;border-radius:2px;margin-top:2px}
+.notes b{color:var(--craie);font-weight:500}
+
+/* ===== Wireframe : écran desktop dessiné en cqw (1cqw = 1% de la largeur) ===== */
+.dkwrap{border:1px solid var(--ligne);border-radius:2px;overflow:hidden;background:var(--carte)}
+.dk{container-type:inline-size;width:100%}
+.scr{position:relative;width:100cqw;height:62.5cqw;overflow:hidden;font-size:1.1cqw;line-height:1.35;background:var(--carte)}
+.scr .mapart{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;inset:0 0 auto 0;height:4.6cqw;background:var(--asphalte);border-bottom:1px solid var(--ligne);display:flex;align-items:center;gap:2.6cqw;padding:0 1.6cqw;z-index:3}
+.logo-t{font-family:var(--f-display);font-style:italic;font-weight:800;font-size:2cqw;letter-spacing:.02em}
+.nav{display:flex;gap:2cqw;font-family:var(--f-display);font-weight:700;font-size:1.15cqw;letter-spacing:.08em;color:var(--beton);height:100%}
+.nav span{display:flex;align-items:center;border-bottom:.22cqw solid transparent;padding-top:.22cqw}
+.nav .on{color:var(--craie);border-color:var(--sodium)}
+.me{margin-left:auto;display:flex;gap:.8cqw;align-items:center;font-family:var(--f-data);font-size:1cqw;color:var(--beton)}
+.me i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--route);border:1px solid var(--ligne);display:block}
+.panel{background:var(--bitume);border:1px solid var(--ligne);border-radius:2px}
+.field{background:var(--route);border:1px solid var(--ligne);border-radius:2px;color:var(--beton);display:flex;align-items:center;gap:.8cqw;padding:0 1cqw;height:3.2cqw;font-size:1.1cqw}
+.ico{width:1.5cqw;height:1.5cqw;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+.btn{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.1cqw;height:3.2cqw;display:inline-flex;align-items:center;justify-content:center;gap:.6cqw;padding:0 1.4cqw;border-radius:2px;border:1px solid var(--ligne);color:var(--craie);background:transparent;white-space:nowrap}
+.btn.pri{background:var(--sodium);border-color:var(--sodium);color:var(--asphalte)}
+.btn.cut{clip-path:polygon(0 0,100% 0,calc(100% - .9cqw) 100%,0 100%)}
+.btn.danger{color:var(--grille);border-color:#4a2522}
+.chips{display:flex;gap:.5cqw;flex-wrap:nowrap}
+.chip{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:.95cqw;letter-spacing:.08em;padding:.35cqw .9cqw;border:1px solid var(--ligne);background:var(--asphalte);color:var(--beton);border-radius:2px;white-space:nowrap}
+.chip.on{color:var(--asphalte);background:var(--craie);border-color:var(--craie)}
+.tag{display:inline-block;transform:skewX(-12deg);background:var(--craie);color:var(--asphalte);font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.9cqw;padding:.15cqw .7cqw}
+.tag>span{display:inline-block;transform:skewX(12deg)}
+.tag.s{background:var(--sodium)}
+.st{display:inline-flex;align-items:center;gap:.5cqw;font-family:var(--f-data);font-size:.95cqw;color:var(--beton)}
+.st::before{content:"";width:.7cqw;height:.7cqw;border-radius:50%;background:var(--ok)}
+.st.al::before{background:var(--alerte)}
+.ph{background:repeating-linear-gradient(-12deg,var(--route) 0 .5cqw,#202020 .5cqw 1cqw);border:1px solid var(--ligne);border-radius:2px;display:grid;place-items:center;font-family:var(--f-data);font-size:.9cqw;color:var(--beton);letter-spacing:.1em}
+.ttl{font-family:var(--f-display);font-style:italic;font-weight:800;text-transform:uppercase;line-height:1;margin:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.35cqw 1.2cqw;font-size:1cqw;margin:0}
+.kv dt{font-family:var(--f-data);color:var(--beton);text-transform:uppercase;font-size:.85cqw;letter-spacing:.06em;padding-top:.1cqw}
+.kv dd{margin:0}
+.kv .data{font-size:1cqw}
+.hudline{position:absolute;font-family:var(--f-data);font-size:.95cqw;color:var(--beton);background:rgba(13,13,13,.8);padding:.3cqw .7cqw;border-radius:2px}
+/* marqueurs de carte */
+.pin{position:absolute;width:1.5cqw;height:1.5cqw;background:var(--sodium);transform:translate(-50%,-50%) rotate(45deg);border:.2cqw solid var(--asphalte);border-radius:1px}
+.pin.big{width:2.4cqw;height:2.4cqw;box-shadow:0 0 0 .3cqw var(--asphalte),0 0 0 .45cqw var(--sodium)}
+.pin.mine{background:var(--asphalte);border:.25cqw solid var(--sodium)}
+.pin.grey{background:var(--beton)}
+.youare{position:absolute;width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--craie);border:.3cqw solid var(--nuit);transform:translate(-50%,-50%);box-shadow:0 0 0 1.6cqw rgba(245,245,240,.06)}
+.cross{position:absolute;width:5cqw;height:5cqw;transform:translate(-50%,-50%)}
+.cross::before,.cross::after{content:"";position:absolute;background:var(--sodium)}
+.cross::before{left:50%;top:0;bottom:0;width:1px}
+.cross::after{top:50%;left:0;right:0;height:1px}
+.callout{position:absolute;width:1.9cqw;height:1.9cqw;background:var(--sodium);color:var(--asphalte);font-family:var(--f-data);font-size:1.1cqw;display:grid;place-items:center;border-radius:2px;z-index:5;box-shadow:0 0 0 .25cqw var(--asphalte)}
+/* chat */
+.msg{display:flex;flex-direction:column;gap:.15cqw;font-size:1.02cqw}
+.msg .who{font-family:var(--f-data);font-size:.9cqw;color:var(--beton);display:flex;gap:.8cqw}
+.msg .who b{color:var(--craie);font-weight:400}
+.msg.self{align-items:flex-end;text-align:right}
+.msg.self .bub{background:var(--route);border:1px solid var(--ligne);border-radius:2px;padding:.4cqw .8cqw}
+.msg.self .who b{color:var(--sodium)}
+.sys{font-family:var(--f-data);font-size:.88cqw;color:var(--beton);text-align:center;border-top:1px dashed var(--ligne);border-bottom:1px dashed var(--ligne);padding:.3cqw 0}
+
+/* ===== Wireframe : écran mobile, 300 px de large ===== */
+.mob{width:300px;max-width:100%;border:1px solid var(--ligne);border-radius:18px;padding:8px;background:var(--bitume)}
+.ms{container-type:inline-size;border-radius:12px;overflow:hidden}
+.ms .scr{height:216cqw;font-size:3.9cqw}
+.ms .top{height:12cqw;padding:0 4cqw}
+.ms .logo-t{font-size:6cqw}
+.ms .field{height:10.5cqw;font-size:3.7cqw;padding:0 3cqw;gap:2.5cqw}
+.ms .ico{width:5cqw;height:5cqw}
+.ms .chip{font-size:3.2cqw;padding:1.2cqw 2.8cqw}
+.ms .chips{gap:1.6cqw}
+.ms .btn{font-size:3.8cqw;height:10.5cqw;padding:0 4cqw;gap:2cqw}
+.ms .btn.cut{clip-path:polygon(0 0,100% 0,calc(100% - 3cqw) 100%,0 100%)}
+.ms .tag{font-size:3cqw;padding:.5cqw 2.2cqw}
+.ms .st{font-size:3.2cqw;gap:1.6cqw}
+.ms .st::before{width:2.3cqw;height:2.3cqw}
+.ms .ph{font-size:3cqw}
+.ms .kv{font-size:3.4cqw;gap:1cqw 4cqw}
+.ms .kv dt{font-size:2.9cqw}
+.ms .kv .data{font-size:3.4cqw}
+.ms .pin{width:5cqw;height:5cqw;border-width:.7cqw}
+.ms .pin.big{width:7.5cqw;height:7.5cqw;box-shadow:0 0 0 1cqw var(--asphalte),0 0 0 1.5cqw var(--sodium)}
+.ms .youare{width:4.6cqw;height:4.6cqw;border-width:1cqw}
+.ms .msg{font-size:3.6cqw;gap:.5cqw}
+.ms .msg .who{font-size:3cqw;gap:2.5cqw}
+.ms .msg.self .bub{padding:1.4cqw 2.6cqw}
+.ms .sys{font-size:3cqw;padding:1cqw 0}
+.ms .callout{width:6cqw;height:6cqw;font-size:3.6cqw;box-shadow:0 0 0 .8cqw var(--asphalte)}
+.tabbar{position:absolute;inset:auto 0 0 0;height:17cqw;background:var(--asphalte);border-top:1px solid var(--ligne);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 6cqw;z-index:4}
+.tabbar .t{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:3.6cqw;color:var(--beton);display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.tabbar .t.on{color:var(--craie)}
+.tabbar .t .ico{width:5.5cqw;height:5.5cqw}
+.tabbar .t.on .ico{color:var(--sodium)}
+.fab{width:13cqw;height:13cqw;background:var(--sodium);color:var(--asphalte);display:grid;place-items:center;transform:translateY(-4cqw) rotate(45deg);border:1.2cqw solid var(--asphalte)}
+.fab .ico{transform:rotate(-45deg);width:6cqw;height:6cqw;stroke-width:2.5}
+.sheet{position:absolute;left:0;right:0;bottom:17cqw;background:var(--bitume);border-top:1px solid var(--ligne);border-radius:2px 2px 0 0;padding:2.6cqw 4cqw 4cqw;display:flex;flex-direction:column;gap:2.4cqw;z-index:3}
+.grab{width:10cqw;height:1cqw;background:var(--ligne);border-radius:2px;align-self:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--ligne)}
+.seg span{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:2.4cqw 0;color:var(--beton);border-bottom:.7cqw solid transparent;font-size:3.6cqw}
+.seg .on{color:var(--craie);border-color:var(--sodium)}
+
+/* tuiles de stats (garage) */
+.stat{background:var(--bitume);border:1px solid var(--ligne);border-radius:2px;display:flex;flex-direction:column;gap:.2cqw;padding:1.2cqw 1.4cqw}
+.stat .n{font-family:var(--f-display);font-style:italic;font-weight:800;font-size:3.6cqw;line-height:1}
+.stat .l{font-family:var(--f-data);font-size:.85cqw;color:var(--beton);text-transform:uppercase;letter-spacing:.06em}
+.ms .stat{padding:3cqw 3.4cqw;gap:.6cqw}
+.ms .stat .n{font-size:9cqw}
+.ms .stat .l{font-size:2.8cqw}
+.bars{display:flex;flex-direction:column;gap:.5cqw;font-size:.9cqw}
+.bars div{display:grid;grid-template-columns:6cqw 1fr 2cqw;gap:.8cqw;align-items:center}
+.bars i{display:block;height:.7cqw;background:var(--route)}
+.bars i b{display:block;height:100%;background:var(--sodium)}
+.bars span{font-family:var(--f-data);color:var(--beton)}
+.bars em{font-style:normal;font-family:var(--f-data);text-align:right}
+
+/* états */
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.state{border:1px solid var(--ligne);border-radius:2px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.state .where{font-family:var(--f-data);font-size:12px;color:var(--beton)}
+.state p{font-size:14px;color:var(--beton)}
+.state q{color:var(--craie);quotes:none;font-style:normal}
+
+/* questions */
+.qs{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--ligne)}
+.q{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 16px;padding:18px 0;border-bottom:1px solid var(--ligne)}
+.q .num{font-family:var(--f-display);font-style:italic;font-weight:800;font-size:28px;line-height:1;color:var(--sodium)}
+.q p{color:var(--beton);font-size:14.5px}
+.q .rec{color:var(--craie)}
+.q .rec b{font-family:var(--f-data);font-weight:400;font-size:12px;color:var(--sodium);letter-spacing:.06em;margin-right:6px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mapart" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">
+      <rect width="160" height="100" fill="#121212"/>
+      <g fill="#171717">
+        <rect x="6" y="8" width="22" height="14"/><rect x="34" y="6" width="18" height="18"/><rect x="58" y="10" width="26" height="12"/>
+        <rect x="92" y="4" width="20" height="20"/><rect x="118" y="8" width="30" height="14"/><rect x="8" y="30" width="18" height="20"/>
+        <rect x="32" y="32" width="24" height="16"/><rect x="100" y="30" width="22" height="16"/><rect x="128" y="30" width="24" height="22"/>
+        <rect x="10" y="60" width="26" height="14"/><rect x="44" y="62" width="20" height="22"/><rect x="72" y="66" width="28" height="12"/>
+        <rect x="108" y="60" width="18" height="22"/><rect x="132" y="62" width="22" height="16"/><rect x="14" y="82" width="22" height="14"/>
+      </g>
+      <path d="M-5 55 C 25 50, 45 58, 70 52 S 110 40, 165 48" fill="none" stroke="#1c3341" stroke-width="7"/>
+      <g fill="none" stroke="#242424" stroke-width="1.6">
+        <path d="M0 27 H160"/><path d="M0 79 H160"/><path d="M30 0 V100"/><path d="M88 0 V100"/><path d="M126 0 V100"/>
+        <path d="M0 96 L60 58"/><path d="M60 58 L160 2"/>
+      </g>
+      <g fill="none" stroke="#1d1d1d" stroke-width=".8">
+        <path d="M0 15 H160"/><path d="M56 0 V100"/><path d="M104 0 V100"/><path d="M0 89 H160"/><path d="M146 0 V100"/><path d="M0 40 H55"/><path d="M90 66 H160"/>
+      </g>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+    <symbol id="i-garage" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="band" style="border-top:0">
+  <div class="in" style="padding-block:44px 36px">
+    <div class="hud"><span>PROJET <b>Bitume</b></span><span>DOC <b>Direction UI v1</b></span><span>DATE <b>03.11.2026</b></span><span>DÉMO <b>01.12.2026</b></span><span>STATUT <b class="sod">à valider</b></span></div>
+    <img class="wm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzODEgMjA0IiB3aWR0aD0iMzgxIiBoZWlnaHQ9IjIwNCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJCaXR1bWUgbG9nbyIgeG1sbnM6YzJwYT0iaHR0cDovL2MycGEub3JnL21hbmlmZXN0Ij48ZyBkYXRhLXBhcnQ9Im5hbWUiPjxzdmcgeD0iNDAuMCIgeT0iNDkuNiIgd2lkdGg9IjMwMS4wIiBoZWlnaHQ9IjExMC40IiB2aWV3Qm94PSIzMi4xIDIuMSA2MDczLjggMjIyNy44IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBtZWV0Ij48ZyBmaWxsPSIjRjVGNUYwIiBjb2xvcj0iI0Y1RjVGMCI+Cgo8cGF0aCBkPSJNIDczMC41MzUgNjM2LjMyIEMgNjcwLjcxMiA2NDUuMjg5IDYxMS41IDY1Ny44NTQgNTUyLjAwNiA2NjguNzk4IEMgNTUxLjk5OSA2NjguNzk5IDU0OC41OTUgNjY5LjQ0MSA1NDguNTg4IDY2OS40NDIgQyA1MjcuOTA2IDY3My41NDUgNTA3LjA5IDY3Ny40MTQgNDg2LjUwNiA2ODEuOTU2IEMgNDI3LjY4OCA2OTQuOTMzIDM2OC40MTYgNzA1LjQ2IDMwOS40OTQgNzE3LjkwNiBDIDI4OS40NTcgNzIyLjEzOSAyNjkuNTQgNzI3LjAzOCAyNDkuNSA3MzEuMTczIEMgMjQ4LjUwNCA3MzEuMzc5IDI0Ny41MDQgNzMxLjU1OSAyNDYuNDk5IDczMS43MTIgQyAyMzAuNTg4IDczNC4xMzMgMjI1LjkwMyA3MjEuMTE3IDIyNC45MzIgNzA3LjUwMyBDIDIyMy45MTIgNjkzLjIwNiAyMjMuMjc3IDY3OC44MjEgMjIyLjU2MyA2NjQuNTAyIEMgMjIwLjU1NyA2MjQuMjk3IDIxNi42MjUgNTg0LjIyNyAyMTUuMDQzIDU0NCBDIDIxMy42MDQgNTA3LjQwNyAyMDkuODI5IDQ3MS4wNDQgMjA3LjggNDM0LjUgQyAyMDcuMzE1IDQyNS43NTkgMjA1LjY1OCA0MTIuMjkyIDIwNy40MjEgNDAzLjYwMSBDIDIxMC4zMDggMzg5LjM3NiAyMzcuOTc2IDM4NC4xMiAyNDguOTk5IDM4MS4zNjYgQyAyNjUuNTc5IDM3Ny4yMjIgMjgyLjM3MiAzNzMuOTE0IDI5OS4wMDQgMzY5Ljk4MyBDIDQxMi43NzkgMzQzLjA5IDUyNi40NzYgMzE1Ljk1OCA2NDAuNTAzIDI5MC4xNDIgQyA2NzAuNjc1IDI4My4zMTEgNzAwLjcxNSAyNzUuMzAyIDczMS4wMDIgMjY5LjA3IEMgNzY2LjU2NiAyNjEuNzU0IDgwMS42MDcgMjUyLjMwOSA4MzcuMDAzIDI0NC4yOTcgQyA4ODUuNDMgMjMzLjMzNSA5MzMuNDczIDIyMC44ODkgOTgyLjAwMyAyMTAuMzc1IEMgOTkwLjgwMyAyMDguNDY5IDEwMTQuMzUgMjAyLjI4MiAxMDIyLjUgMjA0Ljk2NiBDIDEwNDYuMTkgMjEyLjc2NyAxMDQ5LjU1IDIyOS4xNzIgMTA1Ny40NyAyNTAuMzIxIEMgMTA2OC44IDI4MC41ODcgMTA4MC40NiAzMTAuNzMgMTA5MS43OCAzNDEuMDAyIEMgMTEwMi41IDM2OS42NzkgMTExNC4yOSAzOTcuODc5IDExMjUuMjcgNDI2LjQ0IEMgMTE0MS42NyA0NjkuMDg1IDExNTcuNjkgNTExLjg2NiAxMTc0LjM3IDU1NC40MDUgQyAxMTk3LjczIDYxMy45OTcgMTIyMC44NCA2NzMuNjk5IDEyNDQuNjYgNzMzLjEwOSBDIDEyNDQuNjcgNzMzLjExNiAxMjQ1LjY3IDczNS41NzUgMTI0NS42NyA3MzUuNTgyIEMgMTI1MC45NCA3NDguMzM5IDEyNTYuNDEgNzYxLjAxMyAxMjYxLjUzIDc3My44MzEgQyAxMjcwLjM0IDc5NS44NjggMTI2Ni45NiA4MDEuNDAyIDEyNTAuNCA4MTcuNDAzIEMgMTIzNC40NSA4MzIuODE0IDEyMTcuNTcgODQ3LjIxNSAxMjAxLjY1IDg2Mi42NDQgQyAxMTcyLjk3IDg5MC40MjQgMTE0My45MSA5MTcuNzU0IDExMTQuNzQgOTQ1LjAwOSBDIDExMjkuOTkgOTYwLjQ5NiAxMTQwLjI2IDk2OC4yMTcgMTE1OC41OCA5ODMuNDM2IEMgMTE4MC4xNSAxMDAxLjM2IDEyMDIuMTYgMTAxOC44OSAxMjIzLjQ1IDEwMzcuMTQgQyAxMjYzLjQ4IDEwNzEuNDMgMTMwNS41MSAxMTAzLjMzIDEzNDUuOTcgMTEzNy4wOSBDIDEzNjQuMjggMTE1Mi4zNyAxMzgzLjA0IDExNjcuMDUgMTQwMS40IDExODIuMjQgQyAxNDE4LjIyIDExOTYuMTUgMTQyMC4zNSAxMjAxLjMyIDE0MjEuNTggMTIyMi41IEMgMTQyMi42MiAxMjQwLjQ5IDE0MjMuMzggMTI1OC40OSAxNDIzLjk4IDEyNzYuNSBDIDE0MjUuNDMgMTMxOS40IDE0MjkuMjcgMTM2Mi4xMyAxNDMxLjEgMTQwNSBDIDE0MzEuMzEgMTQxMCAxNDMxLjM2IDE0MTUgMTQzMS42MSAxNDIwIEMgMTQzNC41OCAxNDc3LjY5IDE0MzguODYgMTUzNS4zIDE0NDEuNzMgMTU5MyBDIDE0NDMuNTUgMTYyOS43MSAxNDQ2LjczIDE2NjYuMzEgMTQ0OC44NSAxNzAzIEMgMTQ1MC44OCAxNzM4LjE2IDE0NTMuMTQgMTc3My4zMiAxNDU0LjggMTgwOC41IEMgMTQ1Ni4yNyAxODM5Ljk2IDE0NDAuNzcgMTg0NC4xMiAxNDEyLjAxIDE4NDkuODMgQyAxMzg0LjcgMTg1NS4yNiAxMzU3LjEgMTg1OS43NCAxMzI5LjY2IDE4NjQuNSBDIDEyOTcuNTggMTg3MC4wNiAxMjY1LjYxIDE4NzYuNTEgMTIzMy41IDE4ODEuODggQyAxMTkyLjU1IDE4ODguNzMgMTE1MS45IDE4OTcuNDMgMTExMC45OSAxOTA0LjU0IEMgOTY3LjQwOSAxOTI5LjUgODI0LjIxMyAxOTU2LjUxIDY4MC44MTkgMTk4Mi41MSBDIDU4MS40NzkgMjAwMC41MyA0ODIuNDY2IDIwMjAuNDkgMzgzLjAwNSAyMDM3LjgzIEMgMzU0LjAxOSAyMDQyLjg4IDMyNS40MzIgMjA0OS44NyAyOTYuNDk3IDIwNTUuMDQgQyAyNzkuMzE3IDIwNTguMTEgMjc0LjgxOCAyMDU3LjI2IDI3My45OTYgMjAzOC41IEMgMjczLjk5NiAyMDM4LjQ5IDI3My44ODggMjAzNS41MSAyNzMuODg4IDIwMzUuNSBDIDI3My4wMTkgMjAwNS44NCAyNzIuNTY0IDE5NzYuMTYgMjcxLjc5IDE5NDYuNSBDIDI3MS4wODQgMTkxOS40NiAyNjkuMTcxIDE4OTIuNTEgMjY4LjMwNSAxODY1LjUgQyAyNjYuOTM3IDE4MjIuODUgMjY1LjAyNyAxNzgwLjE2IDI2NC4yMzkgMTczNy41IEMgMjYzLjI4MSAxNjg1LjYzIDI1OS41NDMgMTYzMy44NSAyNTcuOTI5IDE1ODIgQyAyNTYuODcxIDE1NDggMjU0Ljk0OCAxNTE0IDI1NC4xMjkgMTQ4MCBDIDI1Mi40NTUgMTQxMC40NyAyNDcuOTQ0IDEzNDEuMDMgMjQ2LjM5OSAxMjcxLjUgQyAyNDUuODUgMTI0Ni43OCAyNDQuNDE5IDEyMjIuMTkgMjQzLjU2NCAxMTk3LjUgQyAyNDIuMTM0IDExNTYuMTkgMjQwLjE3NSAxMTE0LjgzIDIzOS4zNzUgMTA3My41IEMgMjM4LjI0NSAxMDE1LjEzIDIzNC40MTggOTU2Ljg0NyAyMzIuNzg3IDg5OC40OTkgQyAyMzIuMjY0IDg3OS44MDYgMjMwLjc5NSA4NjEuMTcgMjMwLjE2NCA4NDIuNDk5IEMgMjMwLjAwOSA4MzcuOTE1IDIyOS45MDMgODMyLjk3MiAyMzEuMjQ4IDgyOC41MjkgQyAyMzQuMzEzIDgxOC40MSAyNTIuNDQ3IDgxNS4xMTIgMjYwLjk5MyA4MTIuOTEzIEMgMjY0LjgxOCA4MTEuOTI5IDI2OC42NjMgODExLjA2IDI3Mi40OTggODEwLjEyNCBDIDM0My40NDIgNzkyLjgwNSA0MTQuMjkyIDc3NS4wOTIgNDg1LjQ1NiA3NTguNjggQyA1MTQuMzc4IDc1Mi4wMSA1NDMuMTQ4IDc0NC44OSA1NzIuMDA1IDczNy45NzUgQyA1NzkuNzM4IDczNi4xMjEgNTkwLjkxNSA3MzIuOTg5IDU5OC44MDEgNzMzLjUzNyBDIDYxMS4yNSA3MzQuNDAxIDYxMy4yMzQgNzQwLjc5NSA2MTMuODM2IDc1MS45OTkgQyA2MTUuMjA1IDc3Ny40ODcgNjE1LjIyMiA4MDMuMDE3IDYxNi45ODkgODI4LjUgQyA2MjAuNDA0IDg3Ny43NCA2MjEuODc1IDkyNy4xNzMgNjIzLjc0MSA5NzYuNDk5IEMgNjQwLjQ1MSA5NjguMDM5IDY1OS42MTQgOTUyLjM3NSA2NzMuOTkyIDk0MC45OTIgQyA2OTQuMDI3IDkyNS4xMzEgNzE1LjE1NiA5MTAuODk1IDczNS41MzIgODk1LjUyIEMgNzU5Ljk0OSA4NzcuMDk1IDc4NS4zMyA4NTkuODY4IDgwOS40OTYgODQxLjE0IEMgODA4LjgyMSA4MzkuMzI1IDgwOC4wNjcgODM3LjUzOSA4MDcuNDQzIDgzNS43MDYgQyA3OTUuNjY2IDgwMS4wNzIgNzgyLjU3OSA3NjYuNzkxIDc2OS43NjMgNzMyLjUyNSBDIDc2MS4zNyA3MTAuMDgzIDc1My41NTQgNjg3LjMzMSA3NDQuOTA4IDY2NC45OTcgQyA3NDEuMDM3IDY1NSA3MzYuNDM4IDY0NS4yNjkgNzMwLjUzNSA2MzYuMzIgeiBNIDY0My4xNDkgMTMwNy4zNyBDIDY0Mi4zNSAxMzMyLjgzIDY0My4zNTcgMTM1OC41MiA2NDMuNzM5IDEzODQgQyA2NDQuNjM1IDE0NDMuODMgNjQ2LjA5OCAxNTAzLjY3IDY0Ny40NzQgMTU2My41IEMgNjQ3LjgzMSAxNTc4Ljk4IDY0OS4xMjggMTU5NC40MSA2NTEuMTY0IDE2MDkuNzYgQyA2NTUuNDQ4IDE2MDkuMjYgNjU5LjczOSAxNjA4Ljc5IDY2My45OTkgMTYwOC4xMSBDIDcyNi4zOTEgMTU5OC4wOSA3ODguNTE4IDE1ODYuNTggODUwLjk5OCAxNTc3LjA3IEMgODg5Ljk0IDE1NzEuMTQgOTI4LjU0MyAxNTYzLjAzIDk2Ny41IDE1NTcuMDkgQyA5OTcuNTE3IDE1NTIuNTIgMTAyNy41NiAxNTQ3LjM1IDEwNTcuNDMgMTU0MS45MyBDIDEwNTUuOTcgMTUxNy42IDEwNTQuOTkgMTQ5My4yOSAxMDUzLjA2IDE0NjkgQyAxMDUxLjQ2IDE0NDguODQgMTA1MS4wMyAxNDI4LjU4IDEwNDkuNDkgMTQwOC4zOSBDIDEwNDggMTM4OC43OCAxMDQ3LjMgMTM2OS4xMiAxMDQ1Ljc1IDEzNDkuNSBDIDEwNDQuMjIgMTMzMC4xIDEwNDEuMTkgMTMyNi45MyAxMDI4LjIgMTMwOS44OCBDIDEwMTQuOTEgMTI5Mi40MyAxMDAwLjkxIDEyNzUuNDUgOTg3LjQ0OSAxMjU4LjEyIEMgOTYzLjc3MyAxMjI3LjY0IDkzOS40NjcgMTE5Ny43OCA5MTYuNTcgMTE2Ni42OSBDIDkxMC42ODUgMTE1OC43IDkwNC42NDEgMTE1MC43NiA4OTguMzM3IDExNDMuMDkgQyA4ODguNjg1IDExNDguNCA4NzkuMDcgMTE1My43OCA4NjkuNzg0IDExNTkuNzEgQyA4MzcuMDAzIDExODAuNjIgODA0LjU2MyAxMjAxLjk4IDc3MS41MzkgMTIyMi41MiBDIDc0NS4wOTEgMTIzOC45NyA3MTkuNjI2IDEyNTYuOTcgNjkzLjI1OCAxMjczLjU2IEMgNjc5LjE2NiAxMjgyLjQyIDY1Ni4zNTkgMTI5Ni42NSA2NDMuMTQ5IDEzMDcuMzcgWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSIgZmlsbD0iI0Y1RjVGMCIvPgoKPHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSIgZmlsbD0iI0Y1RjVGMCIgZD0iTSAzOTI1LjczIDEwNzIuNzkgQyAzOTI2LjE1IDExMDEuNjEgMzkyOS41MiAxMTM2LjU1IDM5MzEuMjUgMTE2NC41IEMgMzkzMi4zOSAxMTgyLjg2IDM5MzQuNjMgMTIwMS4xNiAzOTM1LjY4IDEyMTkuNSBDIDM5MzYuOTEgMTI0MC44NCAzOTM3LjY0IDEyNjIuMjIgMzkzOS43IDEyODMuNSBDIDM5NDEuNCAxMzAxIDM5NDMuMTEgMTMxOC41IDM5NDQuNzcgMTMzNiBDIDM5NDcuNDggMTM2NC42MyAzOTUwLjQxIDEzOTMuMzMgMzk1Mi42NyAxNDIyIEMgMzk1NS45NiAxNDYzLjg3IDM5NjEuMDcgMTUwNS42MSAzOTY0LjEyIDE1NDcuNSBDIDM5NjYuMDYgMTU3NC4wMiAzOTY5LjM3IDE2MDAuNDcgMzk3MS4xNiAxNjI3IEMgMzk3Mi44IDE2NTEuNDMgMzk3Ni4wMyAxNjc1LjY0IDM5NzguMTkgMTcwMCBDIDM5ODAuNDkgMTcyNS45OSAzOTgzLjIxIDE3NTEuOTkgMzk4NS4xOCAxNzc4IEMgMzk4NS43OSAxNzg2LjA1IDM5ODcgMTc5Ni43OSAzOTg0LjMyIDE4MDQuNjEgQyAzOTgyLjQ5IDE4MDkuOTcgMzk3NC4yMyAxODEwLjQxIDM5NjkuNSAxODEwLjc3IEMgMzkzNi45IDE4MTMuMjcgMzkwNC4zMSAxODE1LjcxIDM4NzEuNjUgMTgxNy40OSBDIDM4MzEuMDMgMTgxOS43MSAzNzkwLjYgMTgyNC4xMSAzNzUwIDE4MjYuNiBDIDM3MjYuOTkgMTgyOC4wMSAzNzA0IDE4MjkuODEgMzY4MSAxODMxLjE5IEMgMzY3Ny4yMSAxODMxLjQxIDM2NzMuMjcgMTgzMS41NiAzNjY5LjUgMTgzMS4wNCBDIDM2NTQuOTEgMTgyOS4wNiAzNjUyLjg5IDE4MjQuMjMgMzY1MS40MiAxODEwLjQ2IEMgMzY0OS4xMiAxNzg5LjAyIDM2NDguNzkgMTc2Ny4zOSAzNjQ2LjIyIDE3NDYgQyAzNjQyLjQ0IDE3MTQuNTUgMzY0MC42MiAxNjgyLjk1IDM2MzcuNCAxNjUxLjQ2IEMgMzYzNC4yNCAxNjIwLjQ3IDM2MzIuNzYgMTU4OS4zNiAzNjI5LjQ1IDE1NTguMzkgQyAzNjI4LjM5IDE1NDguNDMgMzYyNy4yNCAxNTM4LjQ4IDM2MjYuNCAxNTI4LjUgQyAzNjIzLjI3IDE0OTEuNjMgMzYxOS4yNiAxNDU0LjggMzYxNi40NyAxNDE3LjkxIEMgMzYxNC4zOCAxMzkwLjQyIDM2MTEuMzYgMTM2Mi45OCAzNjA5LjMyIDEzMzUuNSBDIDM2MDcuNDYgMTMxMC4yOCAzNjA0LjMgMTI4NS4xOCAzNjAyLjEzIDEyNjAgQyAzNTk5LjM3IDEyMjcuOTYgMzU5NS44NSAxMTk2LjAxIDM1OTIuNzkgMTE2NCBDIDM1ODguNzggMTEyMi4wMiAzNTg0Ljg2IDEwODAgMzU4MS4xNSAxMDM4IEMgMzU3OS43NCAxMDIyLjEyIDM1NzcuNyAxMDA2LjM1IDM1NzYuMTkgOTkwLjUgQyAzNTc1Ljg1IDk4Ni44ODEgMzU3NS44MiA5ODMuMjM4IDM1NzUuNDkgOTc5LjYxOSBDIDM1NzAuMTcgOTIxLjg4MiAzNTYzLjY1IDg2NC4yNjQgMzU1OC42MiA4MDYuNTAxIEMgMzU1Ni42NiA3ODMuOTc0IDM1NTMuNjMgNzYxLjUxNSAzNTUxLjc1IDczOC45OTkgQyAzNTQ4LjMyIDY5Ny45MjggMzU0Mi43NyA2NTcuMDM1IDM1MzkuMDggNjE2IEMgMzUzMy40NCA1NTMuMTM1IDM1MjYuNDMgNDkwLjM5OSAzNTIxLjI4IDQyNy40OSBDIDM1MjAuNzggNDIxLjM2NCAzNTIwLjM5IDQxNS4xMzggMzUyMC42NCA0MDguOTg5IEMgMzUyMS4zIDM5Mi44NzIgMzUzOS41NiAzODkuMDk5IDM1NTIuNSAzODYuNjY5IEMgMzU3NS42NiAzODIuMzIxIDM1OTguOTkgMzc4LjIxNSAzNjIyLjI2IDM3NC41MzEgQyAzNjU1Ljc2IDM2OS4yMjcgMzY4OS4wOCAzNjIuOTA5IDM3MjIuNSAzNTcuMTI3IEMgMzc3MS44IDM0OC41OTYgMzgyMS4xNyAzNDAuNTEgMzg3MC4zOCAzMzEuNDM3IEMgMzg5Ny4yMSAzMjYuNDkyIDM5MjQuMzkgMzIzLjQ5NyAzOTUwLjk5IDMxNy40IEMgMzk2Ny4xNSAzMjMuOTkxIDM5NzEuNDMgMzI5Ljk2MSAzOTc3Ljk3IDM0Ny41MDQgQyAzOTgxLjM0IDM1Ni41MjYgMzk4NC4yIDM2NS43MyAzOTg3LjQzIDM3NC44IEMgNDAxMS4wNSA0NDEuMjEzIDQwMzUuODIgNTA3LjI3MSA0MDU5Ljk2IDU3My41MDEgQyA0MDU5Ljk2IDU3My41MDggNDA2Mi43OCA1ODEuNTA1IDQwNjIuNzggNTgxLjUxMiBDIDQwNjUuNjggNTg5LjkzIDQwNjguNjMgNTk4LjM0MiA0MDcxLjQxIDYwNi44IEMgNDA4MS40OCA2MzcuNTA5IDQwOTMuMzIgNjY3LjU5OSA0MTAzLjYxIDY5OC4yMjcgQyA0MTEzLjIzIDcyNi44NTUgNDEyMy4wOCA3NTUuNDY0IDQxMzIuNDMgNzg0LjE3MyBDIDQxNDEuMjcgODExLjI5NyA0MTUwLjggODM4LjA4IDQxNjAuMjIgODY1LjAwMiBDIDQxNjAuMjIgODY1LjAwOSA0MTYxLjQxIDg2OC4zOCA0MTYxLjQyIDg2OC4zODcgQyA0MTY0LjM0IDg3Ni4xMzcgNDE2Ny41NSA4ODMuNzc3IDQxNzAuNTEgODkxLjUxMyBDIDQxNzkuMjUgODY4Ljk0OSA0MTg2Ljg5IDg0NS45NjIgNDE5NS44NiA4MjMuNDk1IEMgNDIwOC45NSA3OTAuNzQ4IDQyMjIuMTYgNzU4LjIxOCA0MjM0LjA3IDcyNS4wMDkgQyA0MjQ0LjI4IDY5Ni41MTkgNDI1Ni43NyA2NjguOTEyIDQyNjcuMSA2NDAuNDkzIEMgNDI3Ni42OCA2MTQuMTQ4IDQyODcuMzcgNTg4LjI1NiA0Mjk3LjE2IDU2Mi4wMDMgQyA0MzE3Ljk3IDUwNi4yMSA0MzM4LjgzIDQ1MC40NDIgNDM2MC41IDM5NC45NzggQyA0MzY4LjY4IDM3NC4wMyA0Mzc0Ljk5IDM1Ni4zMDcgNDM5OS41IDM1OC4xOCBDIDQ0MjkuMjMgMzYwLjQ1MSA0NDU4Ljk5IDM2Mi4yODYgNDQ4OC43MiAzNjQuNDk3IEMgNDUyMi42MyAzNjcuMDE5IDQ1NTYuNiAzNjkuMTIgNDU5MC41IDM3MS43NDkgQyA0NjE4Ljk4IDM3My45NTggNDY0Ny41MiAzNzQuNzI0IDQ2NzYgMzc2Ljk4MiBDIDQ2OTYuODUgMzc4LjYzNSA0NzAxLjY0IDM4My41MzMgNDcwNC42IDQwNC41MTcgQyA0NzA0LjYgNDA0LjUyNSA0NzA0Ljc4IDQwNS45ODggNDcwNC43OCA0MDUuOTk2IEMgNDcwOS4zOSA0NDMuOTUgNDcxNi4yMyA0ODEuNTcxIDQ3MjAuODkgNTE5LjQ5OSBDIDQ3MjguMzQgNTgwLjAwNCA0NzM4LjU3IDY0MC4xMjcgNDc0Ni45NCA3MDAuNTAyIEMgNDc1MS4xMSA3MzAuNTM4IDQ3NTUuMjYgNzYwLjU3NyA0NzYwLjE5IDc5MC40OTggQyA0NzY5LjM5IDg0Ni4zMzkgNDc3Ni43NyA5MDIuNDM4IDQ3ODUuNTMgOTU4LjM0NiBDIDQ3ODkuNzkgOTg1LjU0OCA0NzkzLjgzIDEwMTIuODMgNDc5OC4yNyAxMDQwIEMgNDc5OC4yNyAxMDQwIDQ3OTguNTkgMTA0MiA0Nzk4LjU5IDEwNDIgQyA0ODA1LjY5IDEwOTAuNTIgNDgxMy4yNCAxMTM4Ljk2IDQ4MjAuMTggMTE4Ny41IEMgNDgyNi41OSAxMjMyLjMyIDQ4MzIuNjIgMTI3Ny4yOCA0ODM5LjY2IDEzMjIgQyA0ODQ2Ljc3IDEzNjcuMDYgNDg1MS42IDE0MTIuNDUgNDg1OC42MyAxNDU3LjUyIEMgNDg3My4yMyAxNTUxLjE2IDQ4ODQuNjcgMTY0NS4yNyA0ODk4LjYyIDE3MzkgQyA0OTAyLjc2IDE3NjYuODIgNDkwNi41MSAxNzk0LjcxIDQ5MTAuOCAxODIyLjUgQyA0OTE3LjI3IDE4NjQuNDIgNDkyMi4zNiAxOTA2LjQ4IDQ5MjguMDkgMTk0OC41IEMgNDkzMS4yNSAxOTcxLjcxIDQ5MjkuNjQgMTk3NS43NCA0OTA2IDE5NzcuNDMgQyA0ODg3LjY4IDE5NzguNzMgNDg2OS4zNiAxOTc5Ljk3IDQ4NTEgMTk4MC43MyBDIDQ4MTEuOTcgMTk4Mi4zNiA0NzczLjA0IDE5ODYuNyA0NzM0IDE5ODcuOTkgQyA0NzAzLjMgMTk4OSA0NjcyLjY4IDE5OTEuOTQgNDY0MiAxOTkzLjMyIEMgNDYxNy44MyAxOTk0LjQgNDU5My42NyAxOTk2LjIzIDQ1NjkuNSAxOTk3LjM1IEMgNDU1Mi4xNCAxOTk4LjE0IDQ1NDcuNDYgMTk5My42MSA0NTQ1LjIgMTk3Ni45OSBDIDQ1NDMuMzEgMTk2My4wNCA0NTQyLjQ5IDE5NDguOTMgNDU0MC40IDE5MzUgQyA0NTM1LjMzIDE5MDEuMjYgNDUzMS45MSAxODY3LjI1IDQ1MjcuNDYgMTgzMy40MyBDIDQ1MjIuMzQgMTc5NC41IDQ1MTguMjkgMTc1NS4zNyA0NTEyLjY1IDE3MTYuNTIgQyA0NTA3LjE4IDE2NzguOTEgNDUwMy4wNyAxNjQxLjEyIDQ0OTcuNzYgMTYwMy41IEMgNDQ5My4xMyAxNTcwLjc1IDQ0ODkuOTUgMTUzNy43OCA0NDg1LjQ3IDE1MDUuMDEgQyA0NDgwLjYzIDE0NjkuNzIgNDQ3Ni41NyAxNDM0LjMyIDQ0NzEuOTUgMTM5OSBDIDQ0NjIuMzkgMTMyNS45OSA0NDUyLjU2IDEyNTMuMDQgNDQ0My4yNCAxMTgwIEMgNDQzOC42IDExNDMuNjEgNDQzNS45NCAxMTA2Ljc2IDQ0MjcuMTIgMTA3MS4wOCBDIDQ0MjUuOTggMTA3Ni4yOCA0NDI1LjEyIDEwODEuNTYgNDQyMy41MyAxMDg2LjY0IEMgNDQxMi4zOCAxMTIyLjIxIDQ0MDEuMzUgMTE1Ny43OCA0Mzg5LjE0IDExOTMgQyA0Mzc3LjYgMTIyNi4yNyA0MzY4LjE5IDEyNjAuMTcgNDM1Ni44MSAxMjkzLjQ4IEMgNDM0Mi4wMyAxMzM2LjcyIDQzMjkuMDcgMTM4MC41MiA0MzE0LjYzIDE0MjMuODYgQyA0MzEyLjc5IDE0MjkuNCA0MzEwLjY5IDE0MzYuMzggNDMwNy4zMyAxNDQxLjI3IEMgNDMwMi44MyAxNDQ3Ljg0IDQyODMuNjIgMTQ0Ni41MSA0Mjc3IDE0NDYuNDkgQyA0Mjc2Ljk5IDE0NDYuNDkgNDI3Mi41MSAxNDQ2LjQ2IDQyNzIuNSAxNDQ2LjQ2IEMgNDI0MS4yIDE0NDYuMTUgNDIwOS44IDE0NDUuMjYgNDE3OC41IDE0NDQuNTYgQyA0MTQ4LjQ5IDE0NDMuODkgNDExOC40OSAxNDQ0LjU2IDQwODguNSAxNDQ0LjA4IEMgNDA3Mi4wMiAxNDQzLjgxIDQwNzAuOTQgMTQ0Mi45NSA0MDY0Ljc0IDE0MjcuNTcgQyA0MDU0LjU0IDE0MDIuMyA0MDQ1LjcgMTM3Ni40NCA0MDM1Ljk0IDEzNTEgQyA0MDEzLjM3IDEyOTIuMTQgMzk5MC44NSAxMjMzLjI1IDM5NjYuNzQgMTE3NSBDIDM5NTUuNTggMTE0OC4wNSAzOTQ2LjY4IDExMjAuMjIgMzkzNS40MiAxMDkzLjMzIEMgMzkzMi40OSAxMDg2LjM1IDM5MjkuMTggMTA3OS41MyAzOTI1LjczIDEwNzIuNzkgeiIvPgo8cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDApIiBmaWxsPSIjRjVGNUYwIiBkPSJNIDUzMzUuODUgMTUwMC45IEMgNTM2Mi4yIDE0OTcuMzIgNTM4OC4wMiAxNDkwLjc5IDU0MTQuMDkgMTQ4NS41MyBDIDU0NjUuMTMgMTQ3NS4yNSA1NTE1Ljk5IDE0NjQuMTkgNTU2NyAxNDUzLjc1IEMgNTU5NS4wMSAxNDQ4LjAyIDU2MjIuOTIgMTQ0MS41MiA1NjUxIDE0MzYuMTUgQyA1NzExLjQyIDE0MjQuNjEgNTc3MS4zNiAxNDEwLjg1IDU4MzEuNiAxMzk4LjQ2IEMgNTgzOS43OCAxMzk2Ljc4IDU4NDguMTUgMTM5NC4zNiA1ODU1LjUgMTM5OS41MSBDIDU4NjIuNzggMTQwNC42MyA1ODY1LjIgMTQxOS44IDU4NjYuODcgMTQyNy41IEMgNTg3MC45MSAxNDQ2LjE2IDU4NzUuMzggMTQ2NC43MyA1ODc5LjM4IDE0ODMuNCBDIDU4ODcuOTIgMTUyMy4xOCA1ODk3LjkxIDE1NjIuNjYgNTkwNi40MSAxNjAyLjQzIEMgNTkxMy44OSAxNjM3LjQxIDU5MjIuNjcgMTY3Mi4wOCA1OTMwLjM0IDE3MDcgQyA1OTMxLjcxIDE3MTMuMjEgNTkzNS43MiAxNzMwLjI4IDU5MzUuMTcgMTczNi4wMiBDIDU5MzQuMjUgMTc0NS41MyA1OTEwLjkyIDE3NTEuMDYgNTkwNCAxNzUyLjgyIEMgNTg5NC4zOSAxNzU1LjI2IDU4ODQuNyAxNzU3LjM2IDU4NzUgMTc1OS4zOCBDIDU4NDEuMjggMTc2Ni40MiA1ODA4LjA2IDE3NzUuMiA1Nzc0LjQ5IDE3ODIuODYgQyA1NzM0LjkgMTc5MS45IDU2OTUuNjcgMTgwMi41NiA1NjU2LjAzIDE4MTEuMzYgQyA1NjIxLjEgMTgxOS4xMiA1NTg2LjQ2IDE4MjguMTUgNTU1MS41IDE4MzUuNzkgQyA1NTIwLjgzIDE4NDIuNDkgNTQ5MC41IDE4NTAuNjQgNTQ1OS44NiAxODU3LjQ1IEMgNTQyMi42MiAxODY1LjczIDUzODUuNzcgMTg3NS43NiA1MzQ4LjQ5IDE4ODMuODcgQyA1MzE2LjY1IDE4OTAuOCA1Mjg1LjMxIDE4OTkuODMgNTI1My41IDE5MDYuOCBDIDUyMTcuMjUgMTkxNC43MyA1MTgxLjIyIDE5MjMuNjQgNTE0NSAxOTMxLjY5IEMgNTExNy4xNSAxOTM3Ljg3IDUwODkuNzggMTk0NS45NCA1MDYyIDE5NTIuMzQgQyA1MDM5LjkgMTk1Ny40NCA1MDM1LjMxIDE5NTcuNjUgNTAzMS4xOSAxOTMzLjUgQyA1MDI3LjM4IDE5MTEuMjIgNTAyNC44NSAxODg4Ljc3IDUwMjEgMTg2Ni41IEMgNTAxNS42NCAxODM1LjU4IDUwMTAuNjkgMTgwNC42MiA1MDA1LjU0IDE3NzMuNjcgQyA0OTk3LjY3IDE3MjYuMzkgNDk5MS4zOSAxNjc4Ljg3IDQ5ODMuNTYgMTYzMS42IEMgNDk3NS42NyAxNTg0LjAzIDQ5NjguOTUgMTUzNi4yMyA0OTYwLjQ0IDE0ODguNzggQyA0OTU3LjMgMTQ3MS4yMyA0OTU1LjEyIDE0NTMuNTcgNDk1Mi4xOSAxNDM2IEMgNDk0Ny41NCAxNDA4LjA3IDQ5NDMuODYgMTM4MCA0OTM5LjUyIDEzNTIuMDIgQyA0OTMzLjM3IDEzMTIuMzQgNDkyNy4xNyAxMjcyLjYzIDQ5MjAuNjYgMTIzMyBDIDQ5MjAuNjYgMTIzMi45OSA0OTIwLjE0IDEyMzAuMDEgNDkyMC4xNCAxMjMwIEMgNDkxNS42MyAxMjA1LjIgNDkxMC44IDExODAuNDEgNDkwNi45OSAxMTU1LjUgQyA0OTAyLjggMTEyOC4xOCA0ODk3Ljg4IDExMDAuODcgNDg5NC4xNyAxMDczLjUgQyA0ODg5Ljk4IDEwNDIuNjYgNDg4My41MyAxMDEyLjIyIDQ4NzguNzIgOTgxLjQ5OSBDIDQ4NzIuOTMgOTQ0LjQ0MiA0ODY2LjM4IDkwNy40ODMgNDg2MC40OCA4NzAuNDM0IEMgNDg0Ni45MSA3ODUuMjc4IDQ4MzMuNTEgNzAwLjExMSA0ODE5LjY3IDYxNS4wMDEgQyA0ODE5LjY2IDYxNC45OTQgNDgxOS4wNiA2MTEuNTA4IDQ4MTkuMDYgNjExLjUwMSBDIDQ4MTEuNjggNTcwLjg4NiA0ODAzLjgyIDUzMC4zNTcgNDc5Ny41NyA0ODkuNTUzIEMgNDc5Mi4zNyA0NTUuNjYxIDQ3OTIuODkgNDQ5LjUyNyA0ODI4IDQ0NC45MjUgQyA0ODczLjkzIDQzOC45MDMgNDkxOS42NSA0MzEuNTk5IDQ5NjUuNSA0MjUuMDM0IEMgNTA0NyA0MTMuMzY1IDUxMjguNTMgNDAxLjg4IDUyMTAgMzg5Ljk5MiBDIDUyNzMuMiAzODAuNzcgNTMzNi43MSAzNzAuMDI1IDU0MDAgMzYxLjkzOSBDIDU0MzIuMDkgMzU3Ljg0MSA1NDYzLjk1IDM1Mi4xNjcgNTQ5NiAzNDcuODkzIEMgNTU2MC45NCAzMzkuMjMzIDU2MjUuNiAzMjguMzI2IDU2OTAuNTEgMzE5LjM3NSBDIDU3MDkuMDYgMzE2LjgxNiA1NzI3LjQ4IDMxMy41NDIgNTc0NiAzMTAuODA2IEMgNTc0Ny4zNCAzMTAuNjA4IDU3NDguNjUgMzEwLjQzNSA1NzUwIDMxMC40MTMgQyA1NzY4LjM3IDMxMC4xMTQgNTc3MS42IDMyNi42MSA1Nzc0Ljk0IDM0MS4wMDMgQyA1Nzc3LjYgMzUyLjQ1IDU3ODAuMDIgMzYzLjk1MSA1NzgyLjM1IDM3NS40NzEgQyA1NzkwLjc4IDQxNy4zMiA1ODAxLjI5IDQ1OC41OTQgNTgxMC41MyA1MDAuMjUyIEMgNTgxNy42OCA1MzIuNDc1IDU4MjUuMTMgNTY0LjY5MyA1ODMxLjg4IDU5Ni45OTkgQyA1ODM1LjcyIDYxNS40MDcgNTgzOS4zNiA2MzMuOTYzIDU4NDAuMDYgNjUyLjc1NSBDIDU4MjQuOSA2NTkuMTYgNTgxMy42MSA2NjIuMjc2IDU3OTYgNjY1LjY1MyBDIDU3NzEuNyA2NzAuMzExIDU3NDcuMjcgNjc0LjIzMSA1NzIyLjk5IDY3OC45OTUgQyA1NjExLjY3IDcwMC44MzggNTQ5OS41MiA3MTguMDg2IDUzODguMDEgNzM4LjkwNCBDIDUzMzkuOSA3NDcuODg1IDUyOTEuNTkgNzU1Ljk0NCA1MjQzLjU3IDc2NS40MjQgQyA1MjM0LjY5IDc2Ny4xNzggNTIyMi4zNiA3NjguNzY5IDUyMTQuODQgNzc0LjQ2NCBDIDUyMDkuOCA3NzguMjgxIDUyMTIuMTQgNzg2LjE5NSA1MjEyLjk2IDc5MS40OTcgQyA1MjEzLjc5IDc5Ni44NTIgNTIxNC44NyA4MDIuMTg1IDUyMTUuOTEgODA3LjUwMiBDIDUyMjIuNjkgODQyLjA4OCA1MjI4LjUyIDg3Ni43MzcgNTIzNC4zMyA5MTEuNDk3IEMgNTIzNi43NyA5MjYuMTIyIDUyMzkuOTEgOTQwLjkyMyA1MjQxLjY0IDk1NS42MzQgQyA1MjQ0LjA5IDk1NS4wNzEgNTI0Ni41MyA5NTQuNTA1IDUyNDkgOTU0LjAwOSBDIDUzMDAuNTUgOTQzLjYyNiA1MzUxLjc5IDkzMS41OTMgNTQwMy40NCA5MjEuNjU1IEMgNTQ0OC4wOSA5MTMuMDYzIDU0OTIuNDIgOTAzLjA1IDU1MzcgODk0LjE3IEMgNTU2NC41MSA4ODguNjkyIDU1OTEuNzMgODgxLjcxMSA1NjE5LjI2IDg3Ni40NTYgQyA1NjQyLjM0IDg3Mi4wNTEgNTY0Ny42NSA4NzIuMTkxIDU2NTMuMzUgODk1LjQzIEMgNTY1My4zNSA4OTUuNDM4IDU2NTMuOTYgODk3Ljk5MyA1NjUzLjk2IDg5OC4wMDEgQyA1NjU5LjIxIDkyMC45NjYgNTY2My40NiA5NDQuMDc0IDU2NjkuMDEgOTY2Ljk5NCBDIDU2ODAuMDkgMTAxMi43NSA1NjkwLjUyIDEwNTguNjIgNTcwMS4wMyAxMTA0LjUgQyA1NzA4LjE2IDExMzUuNiA1NzE1Ljc5IDExNjYuNyA1NzIyLjM4IDExOTcuOTEgQyA1NzI3Ljg3IDEyMjMuODYgNTcyNC40NSAxMjI2Ljk2IDU2OTcuNTEgMTIzMi44NCBDIDU2OTIuMzUgMTIzMy45NyA1Njg3LjE3IDEyMzQuOTUgNTY4MiAxMjM2LjAxIEMgNTU5Ny4xOCAxMjUzLjM1IDU1MTIuMTMgMTI2OS45MSA1NDI3LjU2IDEyODguNDIgQyA1Mzk4LjQzIDEyOTQuNzkgNTM2OS4xOCAxMzAwLjI3IDUzNDAgMTMwNi4zNiBDIDUzMzEuMDYgMTMwOC4yMyA1MzE2LjI1IDEzMTAuNjggNTMwOC4xNCAxMzE1LjU4IEMgNTMwMy4xIDEzMTguNjIgNTMwNi4zNiAxMzMwLjk3IDUzMDcgMTMzNSBDIDUzMTIuMTkgMTM2Ny43NyA1MzE4Ljk2IDE0MDAuMjUgNTMyNC4zNSAxNDMzIEMgNTMyOC4wNyAxNDU1LjU3IDUzMzAuMzUgMTQ3OC43IDUzMzUuODUgMTUwMC45IHoiLz4KPHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSIgZmlsbD0iI0Y1RjVGMCIgZD0iTSAxMjYyLjI0IDI0NS4xMjUgQyAxMjczLjY0IDI0NC4zMTkgMTI4NS4wOCAyNDUuMjc1IDEyOTYuNSAyNDUuNzUgQyAxMzE1LjIyIDI0Ni41MjggMTMzMy44MSAyNDcuOTEgMTM1Mi41IDI0OS4wNDYgQyAxMzc1LjQ4IDI1MC40NDMgMTM5OC41MSAyNTIuNTUxIDE0MjEuNSAyNTMuNTM4IEMgMTQzMC41IDI1My45MjUgMTQzOS41MSAyNTQuMTk3IDE0NDguNSAyNTQuNzQzIEMgMTQ4OS4zMiAyNTcuMjIxIDE1MzAuMjIgMjU4LjgwMyAxNTcxIDI2MS44MzYgQyAxNTkwLjUgMjYzLjI4NiAxNjEwLjAxIDI2My45ODQgMTYyOS41IDI2NS4zNyBDIDE2OTguODEgMjcwLjI5OCAxNzY4LjE3IDI3NC4zNjMgMTgzNy41IDI3OC44NzIgQyAxODc5LjUyIDI4MS42MDUgMTkyMS41NyAyODMuOTQ5IDE5NjMuNSAyODcuODM1IEMgMTk4OC4yNiAyOTAuMTMgMjAxMy4xOSAyOTEuMjQ1IDIwMzggMjkyLjc5MSBDIDIwNjUuMTcgMjk0LjQ4MyAyMDkyLjI5IDI5Ny40OTIgMjExOS40NSAyOTkuNDI3IEMgMjE0Ni4xNSAzMDEuMzI5IDIxNzIuODIgMzAzLjQ3NyAyMTk5LjUgMzA1LjU3OSBDIDIyMTkuOCAzMDcuMTc4IDIyNDAuMTggMzA4Ljk1MyAyMjYwLjUgMzEwLjE4OCBDIDIyOTAuODYgMzEyLjAzMyAyMzIxLjE1IDMxNS4zNDcgMjM1MS41IDMxNy4yNDQgQyAyMzgyLjQ0IDMxOS4xNzggMjQxMy4zMSAzMjIuNTc0IDI0NDQuMjQgMzI0LjQ4MSBDIDI0NzAuNjkgMzI2LjExMiAyNDk3LjA3IDMyOC44MTggMjUyMy41IDMzMC42NTkgQyAyNTYzLjU2IDMzMy40NDkgMjYwMy40NSAzMzguNTg3IDI2NDMuNSAzNDEuMjE3IEMgMjY3OC4wMiAzNDMuNDg0IDI3MTIuNDggMzQ2LjQ1OSAyNzQ3IDM0OC42NjcgQyAyNzY4Ljg0IDM1MC4wNjQgMjc5MC43IDM1MS4wNzEgMjgxMi41IDM1Mi44ODUgQyAyODEyLjUxIDM1Mi44ODYgMjgxNSAzNTMuMTEgMjgxNSAzNTMuMTEgQyAyODM3LjE0IDM1NS4zMDIgMjg0My4zNiAzNTguMjggMjg0NC45MiAzODAuNDk4IEMgMjg0NS4zNyAzODcuMDAyIDI4NDUuNzMgMzkzLjQ4MiAyODQ2IDQwMCBDIDI4NDcuNyA0NDEuMjMgMjg1MC41NCA0ODIuMzgzIDI4NTMuNTUgNTIzLjUzIEMgMjg1NC45NSA1NDIuNjA5IDI4NTYuNzEgNTYxLjg5NCAyODU3LjM0IDU4MSBDIDI4NTguNTQgNjE3LjkwOSAyODYyLjQgNjU0LjY0MyAyODY0LjE3IDY5MS41IEMgMjg2NC42MiA3MDAuOTQyIDI4NjYuMTQgNzIwLjM0OSAyODY0LjM3IDcyOS41MzIgQyAyODYxLjc1IDc0My4wNzYgMjgzNS42NyA3MzkuODE1IDI4MjcgNzM5LjU4OCBDIDI4MDUuNjQgNzM5LjAyOSAyNzg0LjM0IDczNy44ODUgMjc2MyA3MzcuMDc0IEMgMjcyOC44NiA3MzUuNzc3IDI2OTQuNjYgNzMzLjkzOSAyNjYwLjUgNzMzLjIxMyBDIDI2MjYuMTEgNzMyLjQ4MiAyNTkxLjg2IDczMC4xMjYgMjU1Ny41IDcyOS4wNzYgQyAyNDg1LjMyIDcyNi44NzEgMjQxMy4xOSA3MjMuMDg5IDIzNDEgNzIxLjE1NiBDIDIzMjcuNzkgNzIwLjgwMiAyMzE0LjU0IDcyMC41ODMgMjMwMS40MSA3MjIuMTE3IEMgMjI5Ni43NiA3NDYuODA5IDIzMDEuNTYgNzk1Ljc0MiAyMzAzLjM0IDgyMC45OTkgQyAyMzA3LjYyIDg4MS42NjMgMjMxMS41NyA5NDIuMzM3IDIzMTUuODYgMTAwMyBDIDIzMTcuMjEgMTAyMS45NiAyMzE4LjMyIDEwNDEuMDggMjMyMC4wOSAxMDYwIEMgMjMyMi44MyAxMDg5LjIyIDIzMjQuNDcgMTExOC41NCAyMzI2LjQ5IDExNDcuODEgQyAyMzI5LjIxIDExODcuMjIgMjMzMi42OSAxMjI2LjU3IDIzMzUuMjYgMTI2NiBDIDIzMzcuNjEgMTMwMi4xOCAyMzQwLjU0IDEzMzguMzEgMjM0Mi43NyAxMzc0LjUgQyAyMzQ1LjEzIDE0MTIuODYgMjM0OC40MSAxNDUxLjE0IDIzNTAuNzggMTQ4OS41IEMgMjM1My4zOSAxNTMxLjg4IDIzNTcuMzUgMTU3NC4xNiAyMzYwLjYzIDE2MTYuNSBDIDIzNjIuODkgMTY0NS44MiAyMzY1Ljk5IDE2NzUuMTQgMjM2Ny43NCAxNzA0LjUgQyAyMzcwLjQ4IDE3NTAuNzEgMjM3NC43OSAxNzk2LjgxIDIzNzcuNzUgMTg0MyBDIDIzNzguMTggMTg0OS44MiAyMzc5LjE4IDE4NTcuNjggMjM3OC4xIDE4NjQuNTIgQyAyMzc2LjMxIDE4NzUuODcgMjM1Ni4xNCAxODc3Ljg1IDIzNDcuNSAxODc5LjA5IEMgMjMzNS45IDE4ODAuNzYgMjMyNC4xNSAxODgyLjE5IDIzMTIuNSAxODgzLjM4IEMgMjI3Ny40NiAxODg2Ljk1IDIyNDIuNjggMTg5Mi44OCAyMjA3Ljc4IDE4OTcuNSBDIDIxNTEuMDYgMTkwNSAyMDk0LjM0IDE5MTIuOCAyMDM3LjUgMTkxOS4yNyBDIDIwMTguMTIgMTkyMS40OCAyMDE2LjQ0IDE5MDcuMzcgMjAxNC44OCAxODkxIEMgMjAxMy43OCAxODc5LjQzIDIwMTMuNTIgMTg2Ny44IDIwMTIuNTQgMTg1Ni4yMiBDIDIwMDkuMzggMTgxOC42NSAyMDA1LjQxIDE3ODEuMTUgMjAwMy4xNyAxNzQzLjUgQyAyMDAxLjQ5IDE3MTUuMjcgMTk5OC4xNSAxNjg3LjIgMTk5Ni4yNSAxNjU5IEMgMTk5NC4yNyAxNjI5LjU5IDE5OTAuNTQgMTYwMC4zNyAxOTg4LjM3IDE1NzEgQyAxOTg0LjUxIDE1MTguNjMgMTk3OC4zMiAxNDUyLjM2IDE5NzIuODkgMTQwMC41IEMgMTk2OS45NiAxMzcyLjUxIDE5NjcuOTIgMTM0NC41MSAxOTY1LjM2IDEzMTYuNSBDIDE5NjIuNiAxMjg2LjQgMTk2MS43MSAxMjU2IDE5NTcuOTYgMTIyNiBDIDE5NTQuNjggMTE5OS43NiAxOTUzLjU1IDExNzMuMjggMTk1MC43MiAxMTQ3IEMgMTk0NS40MSAxMDk3Ljc0IDE5NDIuMDEgMTA0OC4yOSAxOTM3LjExIDk5OSBDIDE5MzAuMDYgOTI4LjEyMiAxOTIzLjQgODU2Ljk5IDE5MTcuNiA3ODYuMDAxIEMgMTkxNS43NyA3NjMuNzAyIDE5MTQuNTEgNzQxLjI1NiAxOTEyLjMgNzE5IEMgMTkwOS41MSA2OTAuOTQ5IDE5MDkuNTQgNjgzLjY1OCAxODgyLjUgNjgyLjA4MiBDIDE4NDcuNCA2ODAuMDM3IDE4MTIuMTMgNjgwLjMyNiAxNzc3IDY3OC42NzQgQyAxNzQyLjY4IDY3Ny4wNiAxNzA4LjMxIDY3Ni4xMjYgMTY3NCA2NzQuMjg2IEMgMTY3My45OSA2NzQuMjg2IDE2NzAuMDEgNjc0LjEwNiAxNjcwIDY3NC4xMDYgQyAxNjQzLjY4IDY3My4wNjMgMTYxNy4zMyA2NzIuNjEyIDE1OTEgNjcxLjgxOCBDIDE1NDIuOTkgNjcwLjM3IDE0OTQuNDkgNjcwLjIzNiAxNDQ2LjU5IDY2Ny41MDEgQyAxNDE5LjA0IDY2NS45MjcgMTM5MS41NiA2NjUuODc5IDEzNjQgNjY1LjAwMiBDIDEzNTQuMjIgNjY0LjY5MSAxMzQ4LjY5IDY2My42MTIgMTM0MC42NiA2NTguNTAyIEMgMTMzNC42OCA2NDUuODc0IDEzMzMuNjQgNjM0LjU1NiAxMzMwLjMgNjE5Ljk5NSBDIDEzMjIuNzEgNTg2LjkyNSAxMzE2LjMyIDU1My41ODYgMTMwOC44NSA1MjAuNDk5IEMgMTMwMS44NCA0ODkuNDIzIDEyOTYuMDkgNDU4LjEzIDEyODkuMzggNDI2Ljk5OSBDIDEyODMuOTUgNDAxLjg0MiAxMjc4LjcgMzc2LjU1OSAxMjcyLjg3IDM1MS40OTUgQyAxMjY3LjUgMzI4LjM1OCAxMjYwLjYyIDMwNS41OTQgMTI1NS4xMSAyODIuNDkgQyAxMjUwLjcgMjY0LjA0OSAxMjQ5LjQyIDI1OC41ODQgMTI2Mi4yNCAyNDUuMTI1IHoiLz4KPHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSIgZmlsbD0iI0Y1RjVGMCIgZD0iTSAzMTM3LjYzIDE0MzMuNTIgQyAzMTM3LjUzIDE0MjYuNTEgMzEzNy4xMSAxNDE5LjUxIDMxMzYuNTQgMTQxMi41MiBDIDMxMzYuNTQgMTQxMi41MiAzMTM2LjM3IDE0MTAuNTEgMzEzNi4zNiAxNDEwLjUgQyAzMTI4LjU2IDEzMjcuNzEgMzEyMS44MyAxMjQ0Ljg0IDMxMTMuNTEgMTE2Mi4xIEMgMzEwNC43NyAxMDc1LjI2IDMwOTcuNDIgOTg4LjI4NSAzMDg4LjExIDkwMS41IEMgMzA4Mi42IDg1MC4wNTQgMzA3OC44OCA3OTguNDUzIDMwNzMuNTUgNzQ3LjAwMiBDIDMwNzMuNTQgNzQ2Ljk5NCAzMDczLjI1IDc0NC41MDcgMzA3My4yNSA3NDQuNSBDIDMwNzEuODQgNzMyLjg3IDMwNzAuNDYgNzIxLjE2NyAzMDY5LjQgNzA5LjQ5OSBDIDMwNjUuNyA2NjguNTk4IDMwNjAuOTIgNjI3Ljg0NSAzMDU2LjcgNTg3IEMgMzA1Mi40MiA1NDUuNTE3IDMwNDcuNiA1MDQuMDM1IDMwNDMuOTIgNDYyLjQ5OCBDIDMwNDMuNTQgNDU4LjIyMSAzMDQzLjI3IDQ1My43ODQgMzA0My44MSA0NDkuNTA3IEMgMzA0NS40NyA0MzYuNDc0IDMwNTAuNCA0MzIuMzg2IDMwNjMuMDEgNDMxLjMwMyBDIDMwNjMuMDEgNDMxLjMwMiAzMDY1Ljk5IDQzMS4wOTMgMzA2NiA0MzEuMDkyIEMgMzA5NS44MyA0MjkuMzIyIDMxMjUuNiA0MjYuNzIxIDMxNTUuNCA0MjQuNTA1IEMgMzE3My43NSA0MjMuMTQxIDMxOTIuMTQgNDIxLjM4NCAzMjEwLjUgNDIwLjIxOSBDIDMyNzIuNTggNDE2LjI4IDMzMzQuNDYgNDA5LjA0NSAzMzk2LjUgNDA0LjQ1MSBDIDM0MjcuNDMgNDAyLjE2IDM0MzEuNTQgNDA1LjEzNiAzNDM0LjY1IDQzMy41IEMgMzQzNS4wOCA0MzcuNDkxIDM0MzUuNDcgNDQxLjQ5NiAzNDM1Ljc2IDQ0NS40OTkgQyAzNDM5LjI4IDQ5Mi45MiAzNDQ0LjM0IDU0MC4xNjQgMzQ0OC43NSA1ODcuNTAxIEMgMzQ1MC41MiA2MDYuNDkxIDM0NTIuODEgNjI1LjUwMSAzNDU0LjMxIDY0NC41IEMgMzQ1OS4wNCA3MDQuMzkyIDM0NjQuNzggNzY0LjE4OSAzNDcwLjQ1IDgyMy45OTkgQyAzNDc4Ljk5IDkxNC4xNjMgMzQ4Ny43MyAxMDA0LjI5IDM0OTUuNzcgMTA5NC41IEMgMzQ5OS4yOCAxMTMzLjk5IDM1MDMuMDUgMTE3My40OSAzNTA2LjI0IDEyMTMgQyAzNTA3LjA3IDEyMjMuMTUgMzUwNy41NiAxMjMzLjMzIDM1MDguNDYgMTI0My40NyBDIDM1MTQuNTUgMTMxMi42MiAzNTE5LjIgMTM4MS44OSAzNTI1Ljc0IDE0NTEgQyAzNTMxLjkyIDE1MTYuMzYgMzUzNi45NSAxNTgxLjgyIDM1NDMuNTIgMTY0Ny4xNCBDIDM1NDMuNTIgMTY0Ny4xNSAzNTQzLjkxIDE2NTAuOTkgMzU0My45MSAxNjUxIEMgMzU0Ni41OSAxNjc1LjggMzU0OC42MyAxNzAwLjY1IDM1NTAuNzkgMTcyNS41IEMgMzU1MC45NCAxNzI3LjMzIDM1NTEuMSAxNzI5LjE3IDM1NTEuMTcgMTczMSBDIDM1NTIgMTc1MC44MSAzNTM0LjMgMTc1Mi43MyAzNTE4LjQ0IDE3NTUuNTYgQyAzNTE0LjMgMTc1Ni4zIDM1MTAuMTUgMTc1Ni45NiAzNTA2IDE3NTcuNjMgQyAzNDc5Ljk0IDE3NjEuODggMzQ1My44OSAxNzY2LjUzIDM0MjcuOCAxNzcwLjUyIEMgMzM0NS41NSAxNzgzLjA5IDMyNjMuNjYgMTc5Ny43OSAzMTgxLjUgMTgxMC45MSBDIDMxNDQuMDMgMTgxNi45IDMxMDYuNTcgMTgyMy43OCAzMDY5IDE4MjkuMDMgQyAzMDA3LjMgMTgzNy42NyAyOTQ2LjE1IDE4NDkuNjUgMjg4NC41IDE4NTguNjUgQyAyODMyLjUzIDE4NjYuMjQgMjc4MC45IDE4NzYuMDMgMjcyOSAxODgzLjk4IEMgMjY3My4wOSAxODkyLjU0IDI2MTcuNSAxOTAzLjI0IDI1NjEuNTQgMTkxMS4zNyBDIDI1NTUuMTcgMTkxMi4yOSAyNTQ4Ljc1IDE5MTIuNzggMjU0Mi4zMyAxOTEyLjYzIEMgMjUyOC42NiAxOTA0LjU5IDI1MjcuNTYgMTkwMC4yNyAyNTI1LjYgMTg4MyBDIDI1MjQuNDcgMTg3My4wMiAyNTIzLjY4IDE4NjMgMjUyMi43IDE4NTMgQyAyNTIyLjcgMTg1Mi45OSAyNTIxLjk0IDE4NDYuMDEgMjUyMS45NCAxODQ2IEMgMjUyMS43NyAxODQ0LjY3IDI1MjEuNTggMTg0My4zNCAyNTIxLjQzIDE4NDIgQyAyNTE4Ljc1IDE4MTcuMzMgMjUxNiAxNzkyLjY3IDI1MTMuMzggMTc2OCBDIDI1MDcuNTYgMTcxMy4xNCAyNTAwLjUgMTY1OC4zNCAyNDk0Ljg5IDE2MDMuNSBDIDI0ODguNiAxNTQyLjA1IDI0ODAuMDcgMTQ4MC44NiAyNDczIDE0MTkuNSBDIDI0NzAuMDEgMTM5My41OSAyNDY2LjgzIDEzNjcuNjMgMjQ2My40NyAxMzQxLjc2IEMgMjQ1OC45IDEzMDYuNTUgMjQ1NS4zMyAxMjcxLjE5IDI0NTAuNjkgMTIzNiBDIDI0NDYuOTYgMTIwNy43NyAyNDQ0LjM0IDExNzkuMTQgMjQ0MC40OCAxMTUxLjAxIEMgMjQzNi41NyAxMTIyLjU2IDI0MzMuNzIgMTA5My45NCAyNDI5Ljc3IDEwNjUuNSBDIDI0MjUuNzIgMTAzNi4zNyAyNDIxLjU4IDEwMDcuMjEgMjQxOC4xNyA5NzggQyAyNDE1LjAzIDk1MS4xMyAyNDEwLjkzIDkyNC4zNzEgMjQwNy45NCA4OTcuNDkyIEMgMjQwNS4zNyA4NzQuMzA2IDI0MDIuMDggODYxLjU3OSAyNDI3LjUgODYwLjIwOSBDIDI0NTIuOTkgODU4LjgzNCAyNDc4LjUgODU3LjU1MSAyNTA0IDg1Ni4yMjMgQyAyNTM4LjU0IDg1NC40MjQgMjU3My4wMSA4NTEuMTg2IDI2MDcuNTQgODQ5LjQ2OSBDIDI2NTguNCA4NDYuOTQxIDI3MDkuMTUgODQyLjg2OSAyNzYwIDg0MC4zMDMgQyAyNzgzLjEgODM5LjEzNyAyNzg5LjI3IDg0Mi4zMDEgMjc5Mi42MyA4NjUuOTk5IEMgMjc5Ni42OCA4OTQuNTQ1IDI3OTkuOTkgOTIzLjMwMyAyODAzLjQ4IDk1MS45MjYgQyAyODE0LjE0IDEwMzkuMjMgMjgyNS45OCAxMTI2LjM1IDI4MzcuNjMgMTIxMy41MiBDIDI4NDQuNiAxMjY1LjYyIDI4NTAuNDMgMTMxNy44MSAyODU2LjcyIDEzNzAgQyAyODU5LjYzIDEzOTQuMTEgMjg2My45OCAxNDQyLjA2IDI4NzAuNzcgMTQ2OC4xMSBDIDI5MDAuMjIgMTQ2Ny4xNiAyOTU3Ljc0IDE0NTcuNTQgMjk4Ni41MiAxNDU0LjQyIEMgMzAxMy4yOCAxNDUxLjUyIDMwMzkuOCAxNDQ3LjE4IDMwNjYuNSAxNDQzLjkgQyAzMDkwLjMgMTQ0MC45NyAzMTEzLjkyIDE0MzcuMDEgMzEzNy42MyAxNDMzLjUyIHoiLz4KPHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSIgZmlsbD0iI0Y1RjVGMCIgZD0iTSAxNDg1LjUgODA5LjkyNSBDIDE0OTIuMjggODA3LjE0NSAxNDk5LjcxIDgwNi41MTIgMTUwNyA4MDUuNzE2IEMgMTUzMi4yOCA4MDIuOTU1IDE1NTcuNjcgODAwLjQ1MyAxNTgzIDc5OC4xNzYgQyAxNjE2Ljg2IDc5NS4xMzIgMTY1MC42NSA3OTEuNDYgMTY4NC41IDc4OC4zOTcgQyAxNzIzLjU3IDc4NC44NjIgMTc2Mi40MSA3NzkuNTM2IDE4MDEuNSA3NzYuMjEyIEMgMTgwOS41NyA3NzUuNTI2IDE4MjAuMTQgNzc0Ljk1MSAxODI1LjY5IDc4Mi4yMzMgQyAxODI5LjQ1IDc4Ny4xNzkgMTgzMC42NSA4MDkuMTQ1IDE4MzEuMTggODE1LjUwMSBDIDE4MzIuODIgODM0Ljk1MyAxODM1IDg1NC41MDMgMTgzNS44IDg3NCBDIDE4MzcuMjcgOTEwLjI0OCAxODQwLjk2IDk0Ni4zNjUgMTg0My44OCA5ODIuNTAxIEMgMTg0NC42NSA5OTEuOTg4IDE4NDQuOTEgMTAwMS41MSAxODQ1LjU3IDEwMTEgQyAxODQ3Ljg3IDEwNDQuNTEgMTg1MS40NSAxMDc3Ljk4IDE4NTMuNDIgMTExMS41IEMgMTg1NS4yIDExNDIuMDQgMTg1OC45MSAxMTcyLjQ3IDE4NjAuNjUgMTIwMyBDIDE4NjIuMTMgMTIyOS4wNSAxODY2LjEyIDEyNTQuOTcgMTg2Ny42NSAxMjgxIEMgMTg3MC4yIDEzMjQuMzkgMTg3NS4wNiAxMzY3LjY1IDE4NzguMSAxNDExIEMgMTg3OS40OCAxNDMwLjg0IDE4ODAuNTggMTQ1MC42OSAxODgyLjI4IDE0NzAuNSBDIDE4ODQuNzEgMTQ5OC45OCAxODg2LjQ2IDE1MjcuNDcgMTg4OC4yMiAxNTU2IEMgMTg4OS40NCAxNTc1Ljg3IDE4OTEuMzggMTU5NS42NSAxODkyLjcgMTYxNS41IEMgMTg5NS40NyAxNjU3LjAzIDE4OTkuMzEgMTY5OC40OSAxOTAyLjE4IDE3NDAgQyAxOTA1LjU5IDE3ODkuMyAxOTEwLjMxIDE4MzguNDkgMTkxMy40NiAxODg3LjgyIEMgMTkxNC4zNiAxOTAxLjgxIDE5MTQuOTggMTkxNS45IDE5MTMuMjkgMTkyOS44MiBDIDE5MDUuNjYgMTkzMy41MSAxODk3LjM4IDE5MzUuNjMgMTg4OSAxOTM2Ljk1IEMgMTgxNC4xNyAxOTQ4LjcxIDE3MzkuMzMgMTk2MC41IDE2NjQuNSAxOTcyLjI5IEMgMTYzNC40OSAxOTc3LjAyIDE2MDQuNTQgMTk4Mi41NCAxNTc0LjUgMTk4NyBDIDE1NTUuNDkgMTk4OS44MyAxNTUyLjQ1IDE5ODkuNjcgMTU1MS4yNSAxOTcwLjUgQyAxNTQ5LjQ5IDE5NDIuNTMgMTU0OC44NiAxOTE0LjQ4IDE1NDcuMTUgMTg4Ni41IEMgMTU0Ni4xNCAxODcwLjAyIDE1NDUuNTIgMTg1My40NSAxNTQ0LjMyIDE4MzcgQyAxNTQxLjc1IDE4MDEuNjkgMTUzOS41MiAxNzY2LjM1IDE1MzcuNTYgMTczMSBDIDE1MzcuNTYgMTczMC45OSAxNTM3LjM5IDE3MjguNTEgMTUzNy4zOSAxNzI4LjUgQyAxNTM1LjI4IDE3MDAuNTIgMTUzMy4yNSAxNjcyLjUxIDE1MzEuNTYgMTY0NC41IEMgMTUyOS40NiAxNjA5LjY1IDE1MjYuMTMgMTU3NC44NSAxNTI0LjI1IDE1NDAgQyAxNTIxLjYxIDE0OTAuNzYgMTUxNy4wNyAxNDQxLjcgMTUxMy45MSAxMzkyLjUgQyAxNTEyLjgyIDEzNzUuNDkgMTUxMS40IDEzNTguNSAxNTEwLjMgMTM0MS41IEMgMTUwOC42OSAxMzE2LjcgMTUwNi41OSAxMjkxLjg0IDE1MDUuNzMgMTI2NyBDIDE1MDQuNjEgMTIzNC45MiAxNTAwLjg1IDEyMDMuMDEgMTQ5OC45NiAxMTcxIEMgMTQ5Ny44IDExNTEuMzIgMTQ5NS44MiAxMTE2Ljg2IDE0OTMuODQgMTA5NSBDIDE0OTAuMzQgMTA1Ni40IDE0ODguMjUgMTAxNy42NiAxNDg1LjQ3IDk3OC45OTkgQyAxNDgzLjk5IDk1OC41MDggMTQ4Mi4xNiA5MzcuOTk5IDE0ODAuOTIgOTE3LjUgQyAxNDc5LjQgODkyLjQ2NSAxNDc2LjI1IDg2Ny41MTQgMTQ3NC43NSA4NDIuNDk5IEMgMTQ3NC4wNCA4MzAuODAzIDE0NzIuNzMgODE1LjE2NCAxNDg1LjUgODA5LjkyNSB6Ii8+CjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsMCkiIGZpbGw9IiNGNUY1RjAiIGQ9Ik0gMjQ1OS4xOCAxNzcuMjk2IEwgMzU4MS4yOSAxNzcuNTY2IEMgMzU4MS4xMSAxOTMuNzE1IDM1ODAuODkgMjA5Ljg2NyAzNTgwLjE3IDIyNi4wMDEgQyAzNTc5Ljg3IDIzMi42NjcgMzU4MC4wNCAyNDMuMTY5IDM1NzYuMjkgMjQ5LjExOCBDIDM1NjguMzUgMjYxLjY5NiAzNTU4Ljc3IDI2My42NDUgMzU0NSAyNjMuOTEzIEMgMzU0NC45OSAyNjMuOTEzIDM1NDEuNTEgMjYzLjk2MSAzNTQxLjUgMjYzLjk2MSBDIDM1MDIuNjYgMjY0LjMxIDM0NjMuODUgMjYzLjcyMiAzNDI1IDI2NC42MDUgQyAzNDI0Ljk5IDI2NC42MDUgMzQxMy4wMSAyNjQuNzg4IDM0MTMgMjY0Ljc4OCBDIDMyODQuMTggMjY2LjQ2NCAzMTU1LjMzIDI2Ni4wOSAzMDI2LjUgMjY1LjYgQyAzMDI2LjQ5IDI2NS42IDMwMTQuMDEgMjY1LjUzNSAzMDE0IDI2NS41MzUgQyAyOTc3IDI2NS4yOCAyOTQwIDI2NC43MzIgMjkwMyAyNjMuOTUxIEMgMjkwMi45OSAyNjMuOTUxIDI4ODkuNTEgMjYzLjYyMSAyODg5LjUgMjYzLjYyMSBDIDI4ODQgMjYzLjQxOCAyODc4LjUgMjYzLjMyNSAyODczIDI2My4wNDUgQyAyODIyLjUyIDI2MC40NjcgMjc3MiAyNTguOTk5IDI3MjEuNSAyNTYuODg1IEMgMjY4OC41MyAyNTUuNTA2IDI2NTUuNDYgMjU0LjQyOSAyNjIyLjUyIDI1Mi41MjEgQyAyNTk3LjAzIDI1MS4wNDUgMjU3MS40OCAyNTAuMzc3IDI1NDYgMjQ4LjgxNSBDIDI1MjYuMTcgMjQ3LjU5OSAyNTA2LjMzIDI0Ny43ODcgMjQ4Ni41IDI0Ni44ODkgQyAyNDYyLjkzIDI0NS44MjIgMjQ1OS41OSAyMzYuNjk5IDI0NTkuMzYgMjE0IEMgMjQ1OS4yMyAyMDEuNzY2IDI0NTkuMjYgMTg5LjUzMSAyNDU5LjE4IDE3Ny4yOTYgeiIvPgo8L2c+PC9zdmc+PC9nPjwvc3ZnPg==" alt="Bitume">
+    <h1>L'interface, écran par écran</h1>
+    <p class="lead muted">Première passe sur le design de l'app : la direction, l'arborescence des écrans, les trois parcours qui comptent pour la démo, puis des wireframes des trois pages en desktop et en mobile. Tout reprend les tokens de la charte. Les questions ouvertes sont en bas de page, c'est là qu'on itère avant les maquettes finales.</p>
+    <div class="road"></div>
+  </div>
+</header>
+
+<section class="band"><div class="in">
+  <span class="lbl">Direction</span>
+  <h2>Un tableau de bord de nuit</h2>
+  <p class="lead muted">La carte est la scène, l'interface est le tableau de bord posé dessus : des panneaux en bitume mat, des données lisibles en mono, une seule couleur qui s'allume quand on peut agir. On garde l'ambiance street racing par la typo, les coupes et le vocabulaire, jamais par des effets lumineux.</p>
+  <div class="rules">
+    <div class="rule"><span class="k">CARTE D'ABORD</span><h3>Plein écran, toujours visible</h3><p>Sur /carte, la carte occupe 100 % de l'écran sous la barre de nav. Recherche, filtres et fiches flottent dessus en panneaux opaques, sans transparence floue.</p></div>
+    <div class="rule"><span class="k">UN SEUL ACCENT</span><h3>Le sodium veut dire « action »</h3><p>Orange réservé aux marqueurs, au bouton principal de chaque écran, à l'onglet actif et au focus. Tout le reste est en asphalte, bitume, béton et craie.</p></div>
+    <div class="rule"><span class="k">DONNÉES EN MONO</span><h3>Comme un compteur</h3><p>Coordonnées, heures, compteurs de présence et stats en Share Tech Mono. Les titres de spots en Saira Condensed italique, le texte courant en Saira.</p></div>
+    <div class="rule"><span class="k">COUPE À −12°</span><h3>Signature dosée</h3><p>L'inclinaison sert aux badges de type et au bouton principal (coin coupé). Pas sur les panneaux, pas sur les champs, pour garder l'UI calme.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <span class="lbl">Architecture</span>
+  <h2>Trois routes, des panneaux par-dessus</h2>
+  <p class="muted">Les trois pages du TP restent trois vraies routes (React Router). L'aperçu d'un spot et le formulaire d'ajout ne sont pas des pages : ce sont des panneaux sur la carte, pour ne jamais perdre la carte de vue pendant qu'on crée ou qu'on compare.</p>
+  <div class="arch">
+    <div class="route">
+      <span class="path">/carte</span><h3>La carte</h3>
+      <ul><li><b>Recherche d'adresse</b> (Nominatim) et bouton <b>Me localiser</b></li><li><b>Filtres</b> par type de spot</li><li><b>Marqueurs</b> des spots, les miens marqués à part</li><li>Bouton <b>Poser un spot</b></li></ul>
+      <div class="ov"><span class="lbl">Panneaux</span><ul><li><b>Aperçu du spot</b> au clic sur un marqueur</li><li><b>Formulaire</b> ajout et modification</li><li><b>Confirmation</b> de suppression</li></ul></div>
+    </div>
+    <div class="route">
+      <span class="path">/spot/:id</span><h3>Le spot</h3>
+      <ul><li><b>Photo</b>, titre, type, statut</li><li><b>Fiche technique</b> : coordonnées, meilleure heure, accès, auteur</li><li><b>Mini-carte</b> et lien itinéraire</li><li><b>Garer</b> au garage, modifier ou supprimer si c'est le mien</li><li><b>Chat live</b> du spot avec présence</li></ul>
+      <div class="ov"><span class="lbl">États</span><ul><li>Chargement, erreur, spot introuvable</li></ul></div>
+    </div>
+    <div class="route">
+      <span class="path">/garage</span><h3>Le garage</h3>
+      <ul><li><b>Stats</b> : spots garés, posés, messages, heure préférée</li><li><b>Répartition</b> par type de spot</li><li>Onglets <b>Garés</b> et <b>Posés par moi</b></li><li>Cartes de spots, retirer du garage</li></ul>
+      <div class="ov"><span class="lbl">États</span><ul><li>Garage vide avec renvoi vers la carte</li></ul></div>
+    </div>
+  </div>
+  <div class="global"><span class="lbl" style="align-self:center">Partout</span><span><b>Barre de nav</b> : logo, Carte, Garage, pseudo</span><span><b>Choix du pseudo</b> à la première visite</span><span><b>Toasts</b> : spot posé, spot supprimé, garé</span></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <span class="lbl">Parcours</span>
+  <h2>Les trois parcours de la démo</h2>
+  <p class="muted">Dans l'ordre où tu pourras les montrer le 1er décembre. L'étape cerclée d'orange est celle qui montre une exigence du TP.</p>
+  <div class="flows">
+    <div class="flow"><h3>Trouver un spot</h3><ol class="steps"><li>Ouvrir /carte</li><li class="hot">Me localiser ou chercher « Lyon »</li><li>Filtrer « Rooftop »</li><li>Cliquer un marqueur</li><li>Lire l'aperçu</li><li>Voir le spot</li></ol></div>
+    <div class="flow"><h3>Poser un spot</h3><ol class="steps"><li>Poser un spot</li><li class="hot">Cliquer sur la carte</li><li>Remplir le formulaire</li><li>Valider</li><li>Le marqueur apparaît</li><li class="hot">Modifier ou supprimer</li></ol></div>
+    <div class="flow"><h3>Parler du spot</h3><ol class="steps"><li>Ouvrir un spot</li><li class="hot">Écrire dans le chat</li><li>Message reçu en direct dans un 2e onglet</li><li>Garer le spot</li><li>Le retrouver au garage</li></ol></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <span class="lbl">Wireframe 1 · /carte</span>
+  <div class="cap"><h2>La carte, spot sélectionné</h2><span class="data muted" style="font-size:13px">DESKTOP 1280 × 800 · MOBILE 390</span></div>
+  <div class="board">
+    <div class="dkwrap"><div class="dk"><div class="scr">
+      <svg class="mapart"><use href="#mapart"/></svg>
+      <div class="top"><span class="logo-t">BITUME</span><div class="nav"><span class="on">CARTE</span><span>GARAGE</span></div><div class="me">RAHIM<i></i></div></div>
+      <div style="position:absolute;left:1.6cqw;top:6.2cqw;width:30cqw;display:flex;flex-direction:column;gap:.8cqw;z-index:2">
+        <div style="display:flex;gap:.6cqw"><div class="field" style="flex:1"><svg class="ico"><use href="#i-search"/></svg>Rechercher une adresse, une ville</div><div class="field" style="padding:0 .85cqw;color:var(--craie)"><svg class="ico"><use href="#i-loc"/></svg></div></div>
+        <div class="chips"><span class="chip on">Tous</span><span class="chip">Rooftop</span><span class="chip">Tunnel</span><span class="chip">Col</span><span class="chip">Indus</span><span class="chip">Lac</span></div>
+      </div>
+      <span class="callout" style="left:.4cqw;top:5.4cqw">1</span>
+      <span class="pin" style="left:22%;top:48%"></span><span class="pin" style="left:38%;top:70%"></span><span class="pin" style="left:47%;top:33%"></span>
+      <span class="pin big" style="left:58%;top:52%"></span><span class="pin mine" style="left:31%;top:86%"></span><span class="pin" style="left:66%;top:78%"></span><span class="pin" style="left:12%;top:72%"></span>
+      <span class="youare" style="left:44%;top:58%"></span>
+      <span class="callout" style="left:59.6%;top:43%">2</span>
+      <div class="panel" style="position:absolute;right:1.6cqw;top:6.2cqw;width:26cqw;padding:1.2cqw;display:flex;flex-direction:column;gap:1cqw;z-index:2">
+        <div class="ph" style="height:12cqw">PHOTO DU SPOT</div>
+        <div style="display:flex;gap:.8cqw;align-items:center"><span class="tag"><span>Rooftop</span></span><span class="st">ACCESSIBLE</span></div>
+        <p class="ttl" style="font-size:2.4cqw">Parking Saint-Antoine, niveau 7</p>
+        <dl class="kv"><dt>Coord.</dt><dd class="data">45.7629 N · 4.8337 E</dd><dt>Heure</dt><dd>Golden hour <span class="data muted">18:12</span></dd><dt>Par</dt><dd class="data">KENJI_R34</dd></dl>
+        <div class="st" style="color:var(--craie)"><span class="data">3 EN LIGNE DANS LE CHAT</span></div>
+        <div style="display:flex;gap:.6cqw"><span class="btn pri cut" style="flex:1">Voir le spot</span><span class="btn">Garer</span></div>
+      </div>
+      <span class="callout" style="right:27.3cqw;top:5.4cqw">3</span>
+      <div class="hudline" style="left:1.6cqw;bottom:1.6cqw">45.7640 N · 4.8357 E · Z14 · 7 SPOTS</div>
+      <span class="btn pri cut" style="position:absolute;right:1.6cqw;bottom:1.6cqw;height:3.8cqw;font-size:1.3cqw;z-index:2"><svg class="ico"><use href="#i-plus"/></svg>Poser un spot</span>
+      <span class="callout" style="right:16.5cqw;bottom:3.6cqw">4</span>
+    </div></div></div>
+
+    <div class="mob"><div class="ms"><div class="scr">
+      <svg class="mapart"><use href="#mapart"/></svg>
+      <div style="position:absolute;left:4cqw;right:4cqw;top:4cqw;display:flex;flex-direction:column;gap:2.4cqw;z-index:2">
+        <div style="display:flex;gap:2cqw"><div class="field" style="flex:1"><svg class="ico"><use href="#i-search"/></svg>Adresse, ville</div><div class="field" style="color:var(--craie)"><svg class="ico"><use href="#i-loc"/></svg></div></div>
+        <div class="chips" style="overflow:hidden"><span class="chip on">Tous</span><span class="chip">Rooftop</span><span class="chip">Tunnel</span><span class="chip">Col</span></div>
+      </div>
+      <span class="pin" style="left:20%;top:30%"></span><span class="pin big" style="left:60%;top:38%"></span><span class="pin" style="left:80%;top:22%"></span><span class="pin mine" style="left:35%;top:52%"></span>
+      <span class="youare" style="left:46%;top:46%"></span>
+      <div class="sheet">
+        <span class="grab"></span>
+        <div style="display:flex;gap:3cqw">
+          <div class="ph" style="width:24cqw;height:24cqw;flex:none">PHOTO</div>
+          <div style="display:flex;flex-direction:column;gap:1.4cqw;min-width:0">
+            <div style="display:flex;gap:2cqw;align-items:center"><span class="tag"><span>Rooftop</span></span><span class="st">OK</span></div>
+            <p class="ttl" style="font-size:5.6cqw">Parking Saint-Antoine, niv. 7</p>
+            <span class="data muted" style="font-size:3.2cqw">GOLDEN HOUR 18:12 · 3 EN LIGNE</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:2cqw"><span class="btn pri cut" style="flex:1">Voir le spot</span><span class="btn">Garer</span></div>
+      </div>
+      <div class="tabbar"><span class="t on"><svg class="ico"><use href="#i-map"/></svg>Carte</span><span class="fab"><svg class="ico"><use href="#i-plus"/></svg></span><span class="t"><svg class="ico"><use href="#i-garage"/></svg>Garage</span></div>
+    </div></div></div>
+  </div>
+  <ol class="notes">
+    <li><span><b>Recherche et localisation</b> groupées en haut à gauche, filtres juste dessous. Sur mobile, les filtres défilent à l'horizontale.</span></li>
+    <li><span><b>Marqueurs en losange</b> sodium, le spot sélectionné grossit avec un liseré. Mes spots sont en losange creux, ma position en point craie.</span></li>
+    <li><span><b>Aperçu en panneau</b> à droite sur desktop, en bottom sheet sur mobile, plutôt qu'une popup Leaflet. On garde quand même une popup minimale pour le TP si tu préfères.</span></li>
+    <li><span><b>Poser un spot</b> est le seul gros bouton orange de l'écran. Sur mobile il devient le bouton central de la barre d'onglets.</span></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="in">
+  <span class="lbl">Wireframe 2 · /carte, mode ajout</span>
+  <div class="cap"><h2>Poser un spot</h2><span class="data muted" style="font-size:13px">DESKTOP · LE MÊME PANNEAU SERT À LA MODIFICATION</span></div>
+  <div class="board solo">
+    <div class="dkwrap"><div class="dk"><div class="scr">
+      <svg class="mapart"><use href="#mapart"/></svg>
+      <div class="top"><span class="logo-t">BITUME</span><div class="nav"><span class="on">CARTE</span><span>GARAGE</span></div><div class="me">RAHIM<i></i></div></div>
+      <div style="position:absolute;left:0;right:30cqw;top:4.6cqw;height:3.4cqw;background:var(--sodium);color:var(--asphalte);display:flex;align-items:center;gap:1.4cqw;padding:0 1.6cqw;font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.1cqw;z-index:2">Mode ajout<span style="font-family:var(--f-body);font-weight:500;text-transform:none;letter-spacing:0">Clique sur la carte pour placer le spot. Échap pour annuler.</span></div>
+      <span class="callout" style="left:.4cqw;top:9cqw">1</span>
+      <span class="pin grey" style="left:22%;top:48%"></span><span class="pin grey" style="left:38%;top:72%"></span><span class="pin grey" style="left:47%;top:30%"></span><span class="pin grey" style="left:12%;top:74%"></span>
+      <span class="cross" style="left:40%;top:50%"></span><span class="pin big" style="left:40%;top:50%"></span>
+      <div class="hudline" style="left:42.5%;top:53%">45.7581 N · 4.8312 E</div>
+      <span class="callout" style="left:37.6%;top:39%">2</span>
+      <div class="panel" style="position:absolute;right:0;top:4.6cqw;bottom:0;width:30cqw;border-width:0 0 0 1px;border-radius:0;padding:1.6cqw;display:flex;flex-direction:column;gap:1.1cqw;z-index:2">
+        <p class="ttl" style="font-size:2.4cqw">Nouveau spot</p>
+        <div style="display:flex;flex-direction:column;gap:.4cqw"><span class="lbl" style="font-size:.85cqw">Nom du spot</span><div class="field" style="color:var(--craie)">Quai Perrache, sous le pont</div></div>
+        <div style="display:flex;flex-direction:column;gap:.4cqw"><span class="lbl" style="font-size:.85cqw">Type</span><div class="chips" style="flex-wrap:wrap"><span class="chip">Rooftop</span><span class="chip">Tunnel</span><span class="chip">Col</span><span class="chip on">Indus</span><span class="chip">Lac</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:.4cqw"><span class="lbl" style="font-size:.85cqw">Meilleure heure</span><div class="chips" style="flex-wrap:wrap"><span class="chip">Aube</span><span class="chip">Golden hour</span><span class="chip on">Blue hour</span><span class="chip">Nuit</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:.4cqw"><span class="lbl" style="font-size:.85cqw">Accès</span><div class="field" style="height:5.4cqw;align-items:flex-start;padding-top:.7cqw;color:var(--craie)">Accès libre par la rue de Bourgogne, éviter le samedi soir.</div></div>
+        <div style="display:flex;flex-direction:column;gap:.4cqw"><span class="lbl" style="font-size:.85cqw">Photo</span><div class="ph" style="height:6cqw;gap:.4cqw"><span style="display:flex;gap:.6cqw;align-items:center"><svg class="ico"><use href="#i-cam"/></svg>AJOUTER UNE PHOTO</span></div></div>
+        <div style="display:flex;justify-content:space-between" class="data muted"><span style="font-size:.95cqw">POSITION</span><span style="font-size:.95cqw;color:var(--craie)">45.7581 N · 4.8312 E</span></div>
+        <div style="margin-top:auto;display:flex;gap:.6cqw"><span class="btn pri cut" style="flex:1">Poser le spot</span><span class="btn">Annuler</span></div>
+      </div>
+      <span class="callout" style="right:28.6cqw;top:6cqw">3</span>
+    </div></div></div>
+  </div>
+  <ol class="notes">
+    <li><span><b>Bandeau sodium</b> tant que le mode ajout est actif : c'est le seul moment où l'orange occupe une grande surface, pour qu'on sache qu'on est dans un mode.</span></li>
+    <li><span><b>Les autres spots passent en gris</b>, le spot en cours de pose est le seul orange, avec ses coordonnées lues en direct (useMapEvents).</span></li>
+    <li><span><b>Formulaire contrôlé</b> en panneau fixe. Types et heures en chips plutôt qu'en select : plus rapide, et ça montre les choix d'un coup d'œil.</span></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="in">
+  <span class="lbl">Wireframe 3 · /spot/:id</span>
+  <div class="cap"><h2>Le spot et son chat live</h2><span class="data muted" style="font-size:13px">DESKTOP · MOBILE EN ONGLETS</span></div>
+  <div class="board">
+    <div class="dkwrap"><div class="dk"><div class="scr" style="background:var(--asphalte)">
+      <div class="top"><span class="logo-t">BITUME</span><div class="nav"><span>CARTE</span><span>GARAGE</span></div><div class="me">RAHIM<i></i></div></div>
+      <div style="position:absolute;left:0;top:4.6cqw;bottom:0;width:64cqw;overflow:hidden;padding:1.6cqw 2cqw;display:flex;flex-direction:column;gap:1.2cqw">
+        <span class="data muted" style="display:flex;align-items:center;gap:.4cqw;font-size:1cqw"><svg class="ico" style="width:1.2cqw;height:1.2cqw"><use href="#i-back"/></svg>CARTE</span>
+        <div class="ph" style="height:20cqw;position:relative">PHOTO DU SPOT<span class="tag" style="position:absolute;left:1.2cqw;bottom:1.2cqw"><span>Rooftop</span></span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:2cqw">
+          <p class="ttl" style="font-size:3.6cqw">Parking Saint-Antoine, niveau 7</p>
+          <div style="display:flex;gap:.6cqw;flex:none"><span class="btn pri cut">Garer</span><span class="btn">Modifier</span><span class="btn danger">Supprimer</span></div>
+        </div>
+        <span class="callout" style="left:38.4cqw;top:27.6cqw">1</span>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1px;background:var(--ligne);border:1px solid var(--ligne)">
+          <div style="background:var(--bitume);padding:.8cqw 1cqw"><div class="lbl" style="font-size:.8cqw">Coordonnées</div><div class="data" style="font-size:1.05cqw">45.7629 N<br>4.8337 E</div></div>
+          <div style="background:var(--bitume);padding:.8cqw 1cqw"><div class="lbl" style="font-size:.8cqw">Meilleure heure</div><div style="font-size:1.05cqw">Golden hour<br><span class="data muted">18:12 AUJ.</span></div></div>
+          <div style="background:var(--bitume);padding:.8cqw 1cqw"><div class="lbl" style="font-size:.8cqw">Statut</div><div style="font-size:1.05cqw"><span class="st" style="font-size:1.05cqw;color:var(--craie)">Accessible</span><br><span class="data muted">VÉRIFIÉ IL Y A 2 J</span></div></div>
+          <div style="background:var(--bitume);padding:.8cqw 1cqw"><div class="lbl" style="font-size:.8cqw">Posé par</div><div class="data" style="font-size:1.05cqw">KENJI_R34<br><span class="muted">12.10.2026</span></div></div>
+        </div>
+        <span class="callout" style="left:60.4cqw;top:37.4cqw">2</span>
+        <div style="display:grid;grid-template-columns:1fr 18cqw;gap:1.6cqw">
+          <div style="display:flex;flex-direction:column;gap:.4cqw"><span class="lbl" style="font-size:.85cqw">Accès</span><p style="font-size:1.05cqw;color:var(--beton)">Entrée rue Grenette, monter au 7e par la rampe. Barrière ouverte jusqu'à 22h. Le gardien tolère les photos sans trépied.</p></div>
+          <div style="position:relative;height:8cqw;border:1px solid var(--ligne);overflow:hidden"><svg class="mapart"><use href="#mapart"/></svg><span class="pin" style="left:50%;top:50%"></span></div>
+        </div>
+      </div>
+      <div class="panel" style="position:absolute;right:0;top:4.6cqw;bottom:0;width:36cqw;border-width:0 0 0 1px;border-radius:0;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:1.2cqw 1.6cqw;border-bottom:1px solid var(--ligne)"><span style="font-family:var(--f-display);font-weight:700;letter-spacing:.08em;font-size:1.2cqw">CHAT DU SPOT</span><span class="st" style="color:var(--craie)">3 EN LIGNE</span></div>
+        <div style="flex:1;padding:1.4cqw 1.6cqw;display:flex;flex-direction:column;gap:1.1cqw;justify-content:flex-end">
+          <div class="msg"><span class="who"><b>KENJI_R34</b>17:41</span><span>Barrière ouverte ce soir, je confirme.</span></div>
+          <div class="msg"><span class="who"><b>LEA.CB650</b>17:43</span><span>Quelqu'un monte vers 18h ? Je ramène la CB.</span></div>
+          <div class="sys">MAX_GT86 A REJOINT LE SPOT</div>
+          <div class="msg self"><span class="who">17:46<b>RAHIM</b></span><span class="bub">J'arrive avec le S5, on se cale au 7e côté est.</span></div>
+          <div class="msg"><span class="who"><b>MAX_GT86</b>17:47</span><span>Chaud, je passe par Perrache.</span></div>
+        </div>
+        <div style="padding:1.2cqw 1.6cqw;border-top:1px solid var(--ligne);display:flex;gap:.6cqw"><div class="field" style="flex:1">Écrire un message</div><span class="btn pri" style="padding:0 1cqw"><svg class="ico"><use href="#i-send"/></svg></span></div>
+      </div>
+      <span class="callout" style="right:34.6cqw;top:5.4cqw">3</span>
+    </div></div></div>
+
+    <div class="mob"><div class="ms"><div class="scr" style="background:var(--asphalte)">
+      <div class="ph" style="position:absolute;left:0;right:0;top:0;height:46cqw;border-width:0 0 1px 0;border-radius:0">PHOTO DU SPOT</div>
+      <span class="field" style="position:absolute;left:4cqw;top:4cqw;color:var(--craie);padding:0 2.4cqw;z-index:2"><svg class="ico"><use href="#i-back"/></svg></span>
+      <div style="position:absolute;left:0;right:0;top:46cqw;bottom:17cqw;padding:3.4cqw 4cqw 0;display:flex;flex-direction:column;gap:2.4cqw">
+        <div style="display:flex;gap:2cqw;align-items:center"><span class="tag"><span>Rooftop</span></span><span class="st">ACCESSIBLE</span></div>
+        <p class="ttl" style="font-size:7.6cqw">Parking Saint-Antoine, niveau 7</p>
+        <div class="seg"><span>Infos</span><span class="on">Chat · 3</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:3cqw;justify-content:flex-end;padding-bottom:3cqw">
+          <div class="msg"><span class="who"><b>LEA.CB650</b>17:43</span><span>Quelqu'un monte vers 18h ?</span></div>
+          <div class="sys">MAX_GT86 A REJOINT</div>
+          <div class="msg self"><span class="who">17:46<b>RAHIM</b></span><span class="bub">J'arrive, 7e côté est.</span></div>
+        </div>
+      </div>
+      <div style="position:absolute;inset:auto 0 0 0;height:17cqw;background:var(--asphalte);border-top:1px solid var(--ligne);display:flex;gap:2cqw;align-items:center;padding:0 4cqw"><div class="field" style="flex:1">Écrire un message</div><span class="btn pri" style="padding:0 3cqw"><svg class="ico"><use href="#i-send"/></svg></span></div>
+    </div></div></div>
+  </div>
+  <ol class="notes">
+    <li><span><b>Garer</b> est l'action principale de la page. Modifier et Supprimer n'apparaissent que sur mes propres spots, Supprimer demande une confirmation dans la page.</span></li>
+    <li><span><b>Fiche technique</b> en quatre cases, comme un tableau de bord. Le statut reprend les trois couleurs de la charte : accessible, à vérifier, grillé.</span></li>
+    <li><span><b>Chat fixe à droite</b> sur desktop, toujours visible pendant la démo. Sur mobile, onglets Infos et Chat, la saisie reste collée en bas.</span></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="in">
+  <span class="lbl">Wireframe 4 · /garage</span>
+  <div class="cap"><h2>Le garage</h2><span class="data muted" style="font-size:13px">DESKTOP · MOBILE</span></div>
+  <div class="board">
+    <div class="dkwrap"><div class="dk"><div class="scr" style="background:var(--asphalte)">
+      <div class="top"><span class="logo-t">BITUME</span><div class="nav"><span>CARTE</span><span class="on">GARAGE</span></div><div class="me">RAHIM<i></i></div></div>
+      <div style="position:absolute;left:0;right:0;top:4.6cqw;bottom:0;padding:2cqw 2.4cqw;display:flex;flex-direction:column;gap:1.6cqw">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end"><p class="ttl" style="font-size:4.4cqw">Garage de Rahim</p><span class="data muted" style="font-size:1cqw">MEMBRE DEPUIS 03.11.2026</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;gap:1cqw">
+          <div class="stat"><span class="n">8</span><span class="l">Spots garés</span></div>
+          <div class="stat"><span class="n">3</span><span class="l">Spots posés</span></div>
+          <div class="stat"><span class="n">47</span><span class="l">Messages</span></div>
+          <div class="stat"><span class="n" style="font-size:2.4cqw;padding-block:.6cqw">GOLDEN</span><span class="l">Heure préférée</span></div>
+          <div class="stat"><span class="l" style="margin-bottom:.4cqw">Par type</span><div class="bars"><div><span>ROOFTOP</span><i><b style="width:75%"></b></i><em>3</em></div><div><span>INDUS</span><i><b style="width:50%"></b></i><em>2</em></div><div><span>COL</span><i><b style="width:50%"></b></i><em>2</em></div><div><span>LAC</span><i><b style="width:25%"></b></i><em>1</em></div></div></div>
+        </div>
+        <span class="callout" style="left:1cqw;top:8.4cqw">1</span>
+        <div style="display:flex;gap:2.4cqw;border-bottom:1px solid var(--ligne);font-family:var(--f-display);font-weight:700;letter-spacing:.08em;font-size:1.2cqw"><span style="border-bottom:.22cqw solid var(--sodium);padding-bottom:.6cqw">GARÉS <span class="data sod">8</span></span><span class="muted">POSÉS PAR MOI <span class="data">3</span></span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqw">
+          <div class="panel" style="display:flex;flex-direction:column"><div class="ph" style="height:9cqw;border-width:0 0 1px 0">PHOTO</div><div style="padding:1cqw;display:flex;flex-direction:column;gap:.5cqw"><span class="tag" style="align-self:flex-start"><span>Rooftop</span></span><p class="ttl" style="font-size:1.6cqw">Parking Saint-Antoine</p><span class="data muted" style="font-size:.9cqw">LYON 2E · GOLDEN 18:12</span></div></div>
+          <div class="panel" style="display:flex;flex-direction:column"><div class="ph" style="height:9cqw;border-width:0 0 1px 0">PHOTO</div><div style="padding:1cqw;display:flex;flex-direction:column;gap:.5cqw"><span class="tag" style="align-self:flex-start"><span>Col</span></span><p class="ttl" style="font-size:1.6cqw">Col de la Croix de Chaubouret</p><span class="data muted" style="font-size:.9cqw">PILAT · AUBE 07:35</span></div></div>
+          <div class="panel" style="display:flex;flex-direction:column"><div class="ph" style="height:9cqw;border-width:0 0 1px 0">PHOTO</div><div style="padding:1cqw;display:flex;flex-direction:column;gap:.5cqw"><span class="tag" style="align-self:flex-start"><span>Indus</span></span><p class="ttl" style="font-size:1.6cqw">Port Edouard Herriot</p><span class="data muted" style="font-size:.9cqw">LYON 7E · NUIT</span></div></div>
+          <div class="panel" style="display:flex;flex-direction:column"><div class="ph" style="height:9cqw;border-width:0 0 1px 0">PHOTO</div><div style="padding:1cqw;display:flex;flex-direction:column;gap:.5cqw"><span class="tag" style="align-self:flex-start"><span>Lac</span></span><p class="ttl" style="font-size:1.6cqw">Grand Large, digue nord</p><span class="data muted" style="font-size:.9cqw">MEYZIEU · BLUE HOUR</span></div></div>
+        </div>
+        <span class="callout" style="left:1cqw;top:23.4cqw">2</span>
+      </div>
+    </div></div></div>
+
+    <div class="mob"><div class="ms"><div class="scr" style="background:var(--asphalte)">
+      <div class="top"><span class="logo-t">GARAGE</span><div class="me" style="font-size:3.4cqw">RAHIM</div></div>
+      <div style="position:absolute;left:0;right:0;top:12cqw;bottom:17cqw;padding:4cqw;display:flex;flex-direction:column;gap:3.4cqw">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw"><div class="stat"><span class="n">8</span><span class="l">Garés</span></div><div class="stat"><span class="n">3</span><span class="l">Posés</span></div><div class="stat"><span class="n">47</span><span class="l">Messages</span></div><div class="stat"><span class="n" style="font-size:6cqw;padding-block:1.4cqw">GOLDEN</span><span class="l">Heure préférée</span></div></div>
+        <div class="seg"><span class="on">Garés · 8</span><span>Posés · 3</span></div>
+        <div style="display:flex;flex-direction:column;gap:2.4cqw">
+          <div class="panel" style="display:flex;gap:3cqw;padding:2.4cqw"><div class="ph" style="width:20cqw;height:20cqw;flex:none">PHOTO</div><div style="display:flex;flex-direction:column;gap:1.2cqw;min-width:0"><span class="tag" style="align-self:flex-start"><span>Rooftop</span></span><p class="ttl" style="font-size:5cqw">Parking Saint-Antoine</p><span class="data muted" style="font-size:3cqw">GOLDEN 18:12</span></div></div>
+          <div class="panel" style="display:flex;gap:3cqw;padding:2.4cqw"><div class="ph" style="width:20cqw;height:20cqw;flex:none">PHOTO</div><div style="display:flex;flex-direction:column;gap:1.2cqw;min-width:0"><span class="tag" style="align-self:flex-start"><span>Col</span></span><p class="ttl" style="font-size:5cqw">Croix de Chaubouret</p><span class="data muted" style="font-size:3cqw">AUBE 07:35</span></div></div>
+        </div>
+      </div>
+      <div class="tabbar"><span class="t"><svg class="ico"><use href="#i-map"/></svg>Carte</span><span class="fab"><svg class="ico"><use href="#i-plus"/></svg></span><span class="t on"><svg class="ico"><use href="#i-garage"/></svg>Garage</span></div>
+    </div></div></div>
+  </div>
+  <ol class="notes">
+    <li><span><b>Stats en tête</b>, chiffres en Saira Condensed italique comme un compteur, plus une petite répartition par type. Tout se calcule depuis le store Redux.</span></li>
+    <li><span><b>Deux onglets</b> pour séparer ce que j'ai sauvegardé de ce que j'ai posé. Un clic sur une carte ouvre /spot/:id.</span></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="in">
+  <span class="lbl">États à dessiner</span>
+  <h2>Ce qui arrive quand ça coince</h2>
+  <div class="states">
+    <div class="state"><span class="where">/carte · géoloc refusée</span><p>Toast en bas : <q>Position indisponible. Cherche une ville pour centrer la carte.</q> La carte reste centrée sur Lyon.</p></div>
+    <div class="state"><span class="where">/carte · recherche sans résultat</span><p>Sous le champ : <q>Aucune adresse trouvée pour « Lyonn ».</q></p></div>
+    <div class="state"><span class="where">/spot/:id · introuvable</span><p>Grand titre <q>Spot introuvable</q>, texte court, bouton <q>Retour à la carte</q>. Même gabarit pour l'erreur réseau.</p></div>
+    <div class="state"><span class="where">/spot/:id · chat vide</span><p><q>Personne n'a encore parlé de ce spot. Lance la conversation.</q></p></div>
+    <div class="state"><span class="where">/garage · vide</span><p><q>Ton garage est vide. Gare tes premiers spots depuis la carte.</q> avec un bouton vers /carte.</p></div>
+    <div class="state"><span class="where">partout · suppression</span><p>Confirmation dans le panneau, pas de confirm() natif : <q>Supprimer ce spot ? Le chat sera perdu.</q></p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in" style="padding-bottom:64px">
+  <span class="lbl">À trancher avant les maquettes</span>
+  <h2>Questions ouvertes</h2>
+  <div class="qs">
+    <div class="q"><span class="num">1</span><div><h3>Desktop d'abord, ou mobile d'abord ?</h3><p>La démo sera projetée, mais en vrai on cherche un spot téléphone en main.</p><p class="rec"><b>RECO</b>Desktop d'abord pour la démo, avec un vrai responsive mobile (bottom sheet, onglets) comme ci-dessus.</p></div></div>
+    <div class="q"><span class="num">2</span><div><h3>Qui suis-je dans le chat ?</h3><p>Pas de vrai compte dans le TP. Il faut au moins un pseudo pour signer les messages et savoir quels spots sont les miens.</p><p class="rec"><b>RECO</b>Une modale « Choisis ton pseudo » à la première visite, gardée en localStorage.</p></div></div>
+    <div class="q"><span class="num">3</span><div><h3>Comment ajouter la photo ?</h3><p>Un vrai upload demande un serveur de fichiers en plus du serveur de chat.</p><p class="rec"><b>RECO</b>Champ URL d'image pour le TP, avec un aperçu immédiat. Upload seulement s'il reste du temps.</p></div></div>
+    <div class="q"><span class="num">4</span><div><h3>Aperçu en panneau ou en popup Leaflet ?</h3><p>Le sujet parle de popup. Le panneau est plus lisible et plus « app ».</p><p class="rec"><b>RECO</b>Panneau pour l'aperçu, et une popup Leaflet courte (nom + bouton) pour cocher l'exigence.</p></div></div>
+    <div class="q"><span class="num">5</span><div><h3>Le statut d'un spot, qui le change ?</h3><p>Accessible, à vérifier, grillé : utile sur le terrain, mais ça ajoute de la logique.</p><p class="rec"><b>RECO</b>L'auteur le choisit dans le formulaire. Plus tard, un bouton « Signaler grillé » dans le chat.</p></div></div>
+  </div>
+</div></section>

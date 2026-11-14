@@ -1,0 +1,40 @@
+/* Bitume — tokens de la charte (v3, 3 nov. 2026) — aligné sur branding/brand.json
+   ink #0D0D0D = --asphalte · primary #1A1A1A = --bitume · paper #F5F5F0 = --craie · accent #FF6B35 = --sodium
+   Icônes : trait, 24px, currentColor, jamais de texte dedans.
+   Google Fonts :
+   https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;1,800&family=Saira:wght@400;500;600&family=Share+Tech+Mono&display=swap
+   Logos : branding/logo/ (-color sur fond clair, -craie sur fond sombre).
+   Le logo reste monochrome ; --sodium est réservé à l'interface.
+*/
+:root {
+  color-scheme: dark;
+
+  /* Couleurs */
+  --asphalte: #0d0d0d;      /* fond principal */
+  --bitume: #1a1a1a;        /* surfaces (cartes, panneaux) */
+  --route-mouillee: #262626;/* surfaces hautes, champs de formulaire */
+  --ligne: #333333;         /* bordures, séparateurs */
+  --beton: #8c8c87;         /* texte secondaire */
+  --craie: #f5f5f0;         /* texte principal */
+  --sodium: #ff6b35;        /* accent unique : actions, marqueurs, focus */
+  --sodium-sombre: #d9481a; /* état pressé */
+  --nuit: #1c3341;          /* secondaire discret : eau sur la carte, infos */
+
+  /* Statuts des spots */
+  --ok: #7fb069;            /* accessible */
+  --alerte: #e3b23c;        /* à vérifier */
+  --grille: #d9483b;        /* grillé / fermé */
+
+  /* Typo */
+  --f-display: "Saira Condensed", "Arial Narrow", sans-serif; /* italique 800, MAJUSCULES */
+  --f-body: "Saira", system-ui, sans-serif;
+  --f-data: "Share Tech Mono", ui-monospace, monospace;      /* coordonnées, heures, compteurs */
+
+  /* Échelle typo */
+  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 32px; --t-2xl: 56px;
+
+  /* Formes */
+  --angle: -12deg;          /* inclinaison signature (coupes, badges) */
+  --radius: 2px;            /* quasi carré, jamais arrondi */
+  --space: 8px;             /* grille de 8 */
+}

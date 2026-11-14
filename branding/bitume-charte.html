@@ -1,0 +1,317 @@
+<title>Charte Bitume</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;1,800&family=Saira:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<style>
+/* Layout : planche de charte en bandes horizontales, une bande par chapitre, monde sombre assumé (single-theme). */
+:root{
+  color-scheme:dark;
+  --asphalte:#0d0d0d; --bitume:#1a1a1a; --route:#262626; --ligne:#333333;
+  --beton:#8c8c87; --craie:#f5f5f0; --sodium:#ff6b35; --sodium-sombre:#d9481a; --nuit:#1c3341;
+  --ok:#7fb069; --alerte:#e3b23c; --grille:#d9483b;
+  --f-display:"Saira Condensed","Arial Narrow",sans-serif;
+  --f-body:"Saira",system-ui,sans-serif;
+  --f-data:"Share Tech Mono",ui-monospace,monospace;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body{background:var(--asphalte) var(--grain);color:var(--craie);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.band{border-top:1px solid var(--ligne)}
+.in{max-width:1100px;margin:0 auto;padding-block:48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+.lbl{font-family:var(--f-data);font-size:12px;letter-spacing:.08em;color:var(--beton);text-transform:uppercase}
+h2{font-family:var(--f-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(30px,4.5vw,44px);line-height:1;margin:0;letter-spacing:.01em}
+h3{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:18px;margin:0;letter-spacing:.04em}
+p{margin:0;max-width:66ch}
+.muted{color:var(--beton)}
+.data{font-family:var(--f-data)}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;background:
+  linear-gradient(180deg,rgba(255,107,53,.10),transparent 55%),
+  radial-gradient(ellipse 60% 80% at 85% 0%,rgba(255,107,53,.14),transparent 70%),
+  var(--asphalte) var(--grain)}
+.hero .in{padding-block:64px 56px;gap:20px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--f-data);font-size:12.5px;color:var(--beton)}
+.hud b{color:var(--craie);font-weight:400}
+.hero-logo{margin:0;align-self:flex-start;line-height:0}
+.hero-logo img{width:clamp(240px,42vw,420px);height:auto;display:block;margin-left:-4%}
+.logo-img{max-width:100%;height:auto;display:block}
+.uses{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 20px;margin:0}
+.uses dt{font-family:var(--f-data);font-size:12.5px;color:var(--sodium)}
+.uses dd{margin:0;color:var(--beton)}
+@media (max-width:600px){.uses{grid-template-columns:1fr;gap:2px}.uses dd{margin-bottom:8px}}
+.wordmark{font-family:var(--f-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(88px,19vw,220px);line-height:.82;letter-spacing:-.01em;margin:0;position:relative;display:inline-block;align-self:flex-start}
+.wordmark .cut{position:absolute;left:-2%;right:-4%;top:52%;height:.045em;background:repeating-linear-gradient(90deg,var(--sodium) 0 .32em,transparent .32em .5em)}
+.slogan{font-family:var(--f-display);font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(15px,2vw,19px);color:var(--sodium)}
+.road{height:6px;background:repeating-linear-gradient(90deg,var(--craie) 0 48px,transparent 48px 80px);opacity:.18;margin-top:16px}
+
+/* LOGO */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.tile{background:var(--bitume);border:1px solid var(--ligne);border-radius:2px;padding:28px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tile.light{background:var(--craie);color:var(--asphalte);border-color:var(--craie)}
+.tile.sodium{background:var(--sodium);color:var(--asphalte);border-color:var(--sodium)}
+.stage{min-height:140px;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+.wm-s{font-family:var(--f-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:56px;line-height:.85;position:relative}
+.wm-s .cut{position:absolute;left:-2%;right:-4%;top:52%;height:.05em;background:repeating-linear-gradient(90deg,var(--sodium) 0 .32em,transparent .32em .5em)}
+.tile.light .wm-s .cut{background:repeating-linear-gradient(90deg,var(--sodium-sombre) 0 .32em,transparent .32em .5em)}
+.tile.sodium .wm-s .cut{background:repeating-linear-gradient(90deg,var(--asphalte) 0 .32em,transparent .32em .5em)}
+
+/* COULEURS */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{display:flex;flex-direction:column;border:1px solid var(--ligne);border-radius:2px;overflow:hidden;background:var(--bitume)}
+.sw i{height:84px;display:block}
+.sw div{padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.sw b{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px}
+.sw span{font-family:var(--f-data);font-size:12px;color:var(--beton)}
+.ratio{display:flex;height:22px;border-radius:2px;overflow:hidden;border:1px solid var(--ligne)}
+.ratio i{display:block}
+
+/* TYPO */
+.spec{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px 24px;align-items:baseline}
+@media (max-width:600px){.spec{grid-template-columns:1fr;gap:4px}.spec .lbl{margin-top:14px}}
+.s-display{font-family:var(--f-display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(36px,6vw,56px);line-height:1}
+.s-title{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:26px;letter-spacing:.03em}
+.s-body{font-size:16px}
+.s-data{font-family:var(--f-data);font-size:15px;color:var(--sodium)}
+
+/* UI KIT */
+.ui{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.nav{display:flex;align-items:center;gap:20px;background:var(--bitume);border:1px solid var(--ligne);padding:12px 16px;flex-wrap:wrap}
+.nav .wm-xs{font-family:var(--f-display);font-style:italic;font-weight:800;font-size:24px;text-transform:uppercase;margin-right:auto}
+.nav a{color:var(--beton);text-decoration:none;font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:15px;padding:4px 0;border-bottom:2px solid transparent}
+.nav a[aria-current]{color:var(--craie);border-color:var(--sodium)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:15px;border:0;cursor:pointer;padding:11px 22px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .15s}
+.btn.primary{background:var(--sodium);color:var(--asphalte)}
+.btn.primary:hover{background:#ff8559}
+.btn.primary:active{background:var(--sodium-sombre)}
+.btn.ghost{background:var(--route);color:var(--craie)}
+.btn.ghost:hover{background:var(--ligne)}
+.btn:focus-visible{outline:2px solid var(--craie);outline-offset:3px}
+.card{background:var(--bitume);border:1px solid var(--ligne);border-radius:2px;overflow:hidden;display:flex;flex-direction:column}
+.card .ph{height:150px;position:relative;background:
+  linear-gradient(180deg,transparent 40%,rgba(14,16,19,.85)),
+  radial-gradient(ellipse 40% 60% at 70% 20%,rgba(255,107,53,.55),transparent 70%),
+  linear-gradient(165deg,#2b2b2b 0%,#141414 60%,#1a1a1a 100%);}
+.card .ph::after{content:"";position:absolute;left:0;right:0;bottom:28px;height:4px;background:repeating-linear-gradient(90deg,rgba(245,245,240,.35) 0 30px,transparent 30px 52px);transform:skewX(-30deg)}
+.card .ph span{position:absolute;left:12px;bottom:10px;font-family:var(--f-data);font-size:11px;color:var(--beton)}
+.card .bd{padding:16px;display:flex;flex-direction:column;gap:10px}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-family:var(--f-data);font-size:11.5px;padding:3px 8px;background:var(--route);border-radius:2px;text-transform:uppercase}
+.status{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.06em;padding:2px 10px;transform:skewX(-12deg);display:inline-block}
+.status>span{display:inline-block;transform:skewX(12deg)}
+.st-ok{background:var(--ok);color:var(--asphalte)}
+.st-alerte{background:var(--alerte);color:var(--asphalte)}
+.st-grille{background:var(--grille);color:var(--craie)}
+.chat{background:var(--bitume);border:1px solid var(--ligne);padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;flex-direction:column;gap:3px;max-width:88%}
+.msg .who{font-family:var(--f-data);font-size:11.5px;color:var(--beton)}
+.msg .who b{color:var(--sodium);font-weight:400}
+.msg p{background:var(--route);padding:9px 12px;border-radius:2px}
+.msg.me{align-self:flex-end;text-align:right}
+.msg.me p{background:var(--craie);color:var(--asphalte);text-align:left}
+.input{display:flex;gap:8px}
+.input input{flex:1;min-width:0;background:var(--asphalte);border:1px solid var(--ligne);color:var(--craie);font:inherit;padding:10px 12px;border-radius:2px}
+.input input:focus-visible{outline:none;border-color:var(--sodium)}
+.markers{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+.mk{display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--f-data);font-size:11.5px;color:var(--beton)}
+.mapbox{position:relative;height:200px;border:1px solid var(--ligne);overflow:hidden;background:
+  linear-gradient(115deg,transparent 0 46%,#262626 46% 49%,transparent 49%),
+  linear-gradient(20deg,transparent 0 60%,#202020 60% 62%,transparent 62%),
+  linear-gradient(160deg,transparent 0 30%,var(--nuit) 30% 42%,transparent 42%),
+  #141414}
+.mapbox svg{position:absolute}
+
+/* TON + DO/DONT */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.list li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:baseline}
+.list li::before{font-family:var(--f-data)}
+.do li::before{content:"+";color:var(--ok)}
+.dont li::before{content:"×";color:var(--grille)}
+.voice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--ligne);border:1px solid var(--ligne)}
+.voice div{background:var(--bitume);padding:12px 14px}
+.voice .h{font-family:var(--f-data);font-size:11.5px;color:var(--beton);text-transform:uppercase;background:var(--asphalte)}
+pre{margin:0;background:var(--bitume);border:1px solid var(--ligne);padding:16px;overflow-x:auto;font-family:var(--f-data);font-size:13px;line-height:1.6;color:var(--craie)}
+footer .in{padding-block:28px 48px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="in">
+    <div class="hud"><span>SPOTS <b>128</b></span><span>EN LIGNE <b>14</b></span><span>45.7640°N 4.8357°E</span><span>COUCHER <b>17:12</b></span></div>
+    <h1 class="hero-logo"><img src="logo/bitume-stacked-craie.svg" alt="Bitume"></h1>
+    <p class="slogan">Les spots se partagent la nuit</p>
+    <p class="muted">Charte graphique v3 de l'appli Hack'Atlas. Une carte collaborative des spots pour shooter une voiture ou une moto. Direction : street racing de nuit, sobre, sans néons. La lumière vient des lampadaires, pas des effets.</p>
+    <div class="road" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- LOGO -->
+<section class="band"><div class="in">
+  <span class="lbl">01 · Logo</span>
+  <h2>Le logo</h2>
+  <p class="muted">Le symbole : une voiture vue de l'arrière avec son aileron, feux ronds et diffuseur, posée au-dessus d'un lettrage brut et légèrement penché, comme peint à la main. Le logo reste monochrome : en craie sur les fonds sombres de l'appli, en noir sur fond clair. L'orange sodium reste réservé à l'interface, jamais dans le logo.</p>
+  <div class="grid2">
+    <div class="tile"><span class="lbl">Principal · craie sur asphalte</span><div class="stage"><img class="logo-img" src="logo/bitume-stacked-craie.svg" alt="Logo Bitume empilé, craie" style="width:220px"></div></div>
+    <div class="tile light"><span class="lbl" style="color:#5b6068">Sur fond clair · couleur d'origine</span><div class="stage"><img class="logo-img" src="logo/bitume-stacked-color.svg" alt="Logo Bitume empilé, noir" style="width:220px"></div></div>
+    <div class="tile sodium"><span class="lbl" style="color:#3a2208">Sur sodium · usage rare</span><div class="stage"><img class="logo-img" src="logo/bitume-stacked-color.svg" alt="Logo Bitume sur orange" style="width:220px"></div></div>
+    <div class="tile"><span class="lbl">Horizontal · barre de navigation</span><div class="stage"><img class="logo-img" src="logo/bitume-horizontal-craie.svg" alt="Logo Bitume horizontal" style="width:280px"></div></div>
+    <div class="tile"><span class="lbl">Symbole · favicon · icône d'appli</span>
+      <div class="stage">
+        <img src="logo/bitume-reversed.svg" alt="Icône Bitume" width="84" height="84" style="border-radius:2px">
+        <img src="logo/bitume-icon-craie.svg" alt="" width="64" height="64">
+        <img src="logo/bitume-icon-craie.svg" alt="" width="32" height="32">
+      </div>
+    </div>
+    <div class="tile"><span class="lbl">Lettrage seul</span><div class="stage"><img class="logo-img" src="logo/bitume-wordmark-craie.svg" alt="Lettrage Bitume" style="width:240px"></div></div>
+  </div>
+  <dl class="uses">
+    <dt>bitume-stacked</dt><dd>Version principale : accueil, écran de chargement, slide de titre de la soutenance.</dd>
+    <dt>bitume-horizontal</dt><dd>Barre de navigation et en-têtes où la hauteur est limitée.</dd>
+    <dt>bitume-icon</dt><dd>Favicon, icône d'appli, avatar des réseaux. Sur fond carré : bitume-reversed.</dd>
+    <dt>bitume-wordmark</dt><dd>Quand le symbole est déjà visible ailleurs à l'écran.</dd>
+    <dt>-color / -craie</dt><dd>-color (noir) sur fond clair, -craie (#F5F5F0) sur fond sombre. -mono, -inverse et -reversed pour l'impression et les cas à une seule encre.</dd>
+  </dl>
+  <p class="muted" style="font-size:13.5px">Tous les fichiers sont dans le dossier branding/logo du projet. Zone de protection : garde autour du logo au moins la hauteur d'une lettre du lettrage. Taille minimale du symbole : 24px.</p>
+</div></section>
+
+<!-- COULEURS -->
+<section class="band"><div class="in">
+  <span class="lbl">02 · Couleurs</span>
+  <h2>Une seule lumière</h2>
+  <p class="muted">Tout est noir et gris neutre, comme le bitume la nuit. Les valeurs viennent de ton brand.json : ink, primary, paper et l'accent orange. L'orange sodium est la seule couleur vive : il signale ce qui est cliquable ou important, et rien d'autre. Pas de lueur ni d'ombre portée colorée autour.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:#0d0d0d"></i><div><b>Asphalte</b><span>#0D0D0D · fond</span></div></div>
+    <div class="sw"><i style="background:#1a1a1a"></i><div><b>Bitume</b><span>#1A1A1A · surfaces</span></div></div>
+    <div class="sw"><i style="background:#262626"></i><div><b>Route mouillée</b><span>#262626 · champs</span></div></div>
+    <div class="sw"><i style="background:#8c8c87"></i><div><b>Béton</b><span>#8C8C87 · texte 2</span></div></div>
+    <div class="sw"><i style="background:#f5f5f0"></i><div><b>Papier</b><span>#F5F5F0 · texte</span></div></div>
+    <div class="sw"><i style="background:#ff6b35"></i><div><b>Sodium</b><span>#FF6B35 · accent unique</span></div></div>
+    <div class="sw"><i style="background:#1c3341"></i><div><b>Nuit</b><span>#1C3341 · eau, infos</span></div></div>
+  </div>
+  <span class="lbl">Proportions à l'écran</span>
+  <div class="ratio" aria-hidden="true"><i style="flex:60;background:#0d0d0d"></i><i style="flex:22;background:#1a1a1a"></i><i style="flex:8;background:#262626"></i><i style="flex:6;background:#f5f5f0"></i><i style="flex:4;background:#ff6b35"></i></div>
+  <span class="lbl">Statuts des spots</span>
+  <div class="btns"><span class="status st-ok"><span>Accessible</span></span><span class="status st-alerte"><span>À vérifier</span></span><span class="status st-grille"><span>Grillé</span></span></div>
+</div></section>
+
+<!-- TYPO -->
+<section class="band"><div class="in">
+  <span class="lbl">03 · Typographie</span>
+  <h2>Trois voix</h2>
+  <div class="spec">
+    <span class="lbl">Saira Condensed<br>Italique 800 · Maj.</span><span class="s-display">Rooftop Part-Dieu</span>
+    <span class="lbl">Saira Condensed<br>Bold 700 · Maj.</span><span class="s-title">Meilleure heure</span>
+    <span class="lbl">Saira<br>Regular 400</span><span class="s-body">Dernier niveau du parking, vue dégagée sur les tours. Le sol en résine reflète super bien après la pluie.</span>
+    <span class="lbl">Share Tech Mono<br>Données</span><span class="s-data">45.7608°N 4.8590°E · 17:12 → 17:48 · 1/250s f/2.8</span>
+  </div>
+  <p class="muted">Les titres sont toujours en italique, en majuscules, et courts. Le mono sert uniquement aux chiffres : coordonnées, heures, réglages photo, compteurs. C'est lui qui donne le côté tableau de bord sans ajouter un seul effet.</p>
+</div></section>
+
+<!-- UI -->
+<section class="band"><div class="in">
+  <span class="lbl">04 · Composants</span>
+  <h2>L'appli en pièces détachées</h2>
+  <nav class="nav" aria-label="Exemple de navigation">
+    <img class="wm-xs" src="logo/bitume-horizontal-craie.svg" alt="Bitume" style="height:44px;width:auto;margin:-8px auto -8px -10px">
+    <a href="#" aria-current="page" onclick="return false">Carte</a>
+    <a href="#" onclick="return false">Spots</a>
+    <a href="#" onclick="return false">Garage</a>
+  </nav>
+  <div class="ui">
+    <div class="card">
+      <div class="ph"><span>photo du spot · ton S5IIX</span></div>
+      <div class="bd">
+        <div class="row"><span class="status st-ok"><span>Accessible</span></span><span class="chip">Rooftop</span><span class="chip">Nuit</span></div>
+        <h3 style="font-style:italic;font-weight:800;font-size:24px">Rooftop Part-Dieu</h3>
+        <span class="data muted" style="font-size:13px">45.7608°N 4.8590°E · 3 avis · 12 messages</span>
+        <div class="btns"><button class="btn primary" type="button">Voir le spot</button><button class="btn ghost" type="button">Favori</button></div>
+      </div>
+    </div>
+    <div class="chat">
+      <h3>Chat du spot · <span class="data" style="color:var(--ok);font-size:13px;text-transform:none">● 4 en ligne</span></h3>
+      <div class="msg"><span class="who"><b>@vtec_lyon</b> · 21:04</span><p>Rooftop ouvert jusqu'à 22h ce soir, sol mouillé, reflets de ouf.</p></div>
+      <div class="msg"><span class="who"><b>@r6_noire</b> · 21:09</span><p>Le vigile passe vers 21h30, prévoyez de shooter avant.</p></div>
+      <div class="msg me"><span class="who">toi · 21:11</span><p>J'arrive avec la Golf, 15 min.</p></div>
+      <div class="input"><label for="m" class="lbl" hidden>Message</label><input id="m" placeholder="Écris au spot…"><button class="btn primary" type="button">Envoyer</button></div>
+    </div>
+    <div class="tile" style="padding:20px">
+      <span class="lbl">Marqueurs carte</span>
+      <div class="mapbox" aria-hidden="true">
+        <svg style="left:22%;top:26%" width="34" height="42" viewBox="0 0 34 42"><path d="M18 1C9 1 3 7 3 15c0 10 12 26 12 26s16-16 16-26C31 7 26 1 18 1z" fill="#ff6b35"/><path d="M10 15h14" stroke="#0d0d0d" stroke-width="3" stroke-dasharray="4 3"/></svg>
+        <svg style="left:58%;top:44%" width="28" height="34" viewBox="0 0 34 42"><path d="M18 1C9 1 3 7 3 15c0 10 12 26 12 26s16-16 16-26C31 7 26 1 18 1z" fill="#f5f5f0"/><path d="M10 15h14" stroke="#0d0d0d" stroke-width="3" stroke-dasharray="4 3"/></svg>
+        <svg style="left:74%;top:16%" width="28" height="34" viewBox="0 0 34 42"><path d="M18 1C9 1 3 7 3 15c0 10 12 26 12 26s16-16 16-26C31 7 26 1 18 1z" fill="#d9483b"/><path d="M10 15h14" stroke="#0d0d0d" stroke-width="3" stroke-dasharray="4 3"/></svg>
+        <svg style="left:38%;top:62%" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="#f5f5f0"/><circle cx="9" cy="9" r="8" fill="none" stroke="#f5f5f0" stroke-opacity=".4"/></svg>
+      </div>
+      <div class="markers">
+        <span class="mk"><svg width="22" height="27" viewBox="0 0 34 42"><path d="M18 1C9 1 3 7 3 15c0 10 12 26 12 26s16-16 16-26C31 7 26 1 18 1z" fill="#ff6b35"/></svg>Sélectionné</span>
+        <span class="mk"><svg width="22" height="27" viewBox="0 0 34 42"><path d="M18 1C9 1 3 7 3 15c0 10 12 26 12 26s16-16 16-26C31 7 26 1 18 1z" fill="#f5f5f0"/></svg>Spot</span>
+        <span class="mk"><svg width="22" height="27" viewBox="0 0 34 42"><path d="M18 1C9 1 3 7 3 15c0 10 12 26 12 26s16-16 16-26C31 7 26 1 18 1z" fill="#d9483b"/></svg>Grillé</span>
+        <span class="mk"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="#f5f5f0"/><circle cx="9" cy="9" r="8" fill="none" stroke="#f5f5f0" stroke-opacity=".4"/></svg>Toi</span>
+      </div>
+      <p class="muted" style="font-size:13.5px">Fond de carte : tuiles CARTO Dark Matter (gratuites, compatibles Leaflet), désaturées. L'eau prend la teinte Nuit.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- TON -->
+<section class="band"><div class="in">
+  <span class="lbl">05 · Ton</span>
+  <h2>On parle comme au spot</h2>
+  <p class="muted">Tutoiement, phrases courtes, vocabulaire de passionné sans forcer l'argot. L'appli parle comme un pote qui connaît les bons coins, pas comme une marque.</p>
+  <div class="voice">
+    <div class="h">Plutôt</div><div class="h">Que</div>
+    <div>Ajoute ton spot</div><div class="muted">Créer un nouveau point d'intérêt</div>
+    <div>Ce spot est grillé ?</div><div class="muted">Signaler une indisponibilité</div>
+    <div>Aucun spot ici. Sois le premier.</div><div class="muted">Aucun résultat trouvé</div>
+    <div>Ton garage</div><div class="muted">Mes favoris</div>
+  </div>
+</div></section>
+
+<!-- DO / DONT -->
+<section class="band"><div class="in">
+  <span class="lbl">06 · Règles</span>
+  <h2>Underground, pas fluo</h2>
+  <div class="cols">
+    <div class="tile"><h3 style="color:var(--ok)">On fait</h3>
+      <ul class="list do">
+        <li>Des fonds très sombres avec un grain photo léger</li>
+        <li>L'orange sodium seul, en aplat, sur les actions</li>
+        <li>Des coupes à −12° : boutons, badges, séparateurs</li>
+        <li>Des coins quasi carrés (2px)</li>
+        <li>Tes vraies photos de nuit, un peu sous-exposées</li>
+        <li>Les chiffres en mono, façon compteur</li>
+        <li>Des icônes au trait, 24px, une seule couleur (currentColor), sans texte dedans</li>
+      </ul>
+    </div>
+    <div class="tile"><h3 style="color:var(--grille)">On évite</h3>
+      <ul class="list dont">
+        <li>Les halos, glows et text-shadow colorés</li>
+        <li>Les dégradés néon violet / cyan</li>
+        <li>Le chrome, les flammes, les effets métal</li>
+        <li>Plusieurs couleurs vives à la fois</li>
+        <li>Les cartes très arrondies avec ombre</li>
+        <li>Les animations qui clignotent</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- TOKENS -->
+<section class="band"><div class="in">
+  <span class="lbl">07 · Pour le code</span>
+  <h2>Tokens CSS</h2>
+  <p class="muted">Le fichier bitume-tokens.css est prêt dans le dossier branding du projet, à importer dans l'appli React. Les logos SVG sont à copier dans le dossier public/ de l'appli.</p>
+<pre>:root {
+  --asphalte: #0d0d0d;  --bitume: #1a1a1a;  --route-mouillee: #262626;
+  --ligne: #333333;     --beton: #8c8c87;   --craie: #f5f5f0;
+  --sodium: #ff6b35;    --nuit: #1c3341;
+  --ok: #7fb069;  --alerte: #e3b23c;  --grille: #d9483b;
+  --f-display: "Saira Condensed", sans-serif;  /* italique 800 */
+  --f-body: "Saira", system-ui, sans-serif;
+  --f-data: "Share Tech Mono", monospace;
+  --angle: -12deg;  --radius: 2px;  --space: 8px;
+}</pre>
+</div></section>
+
+<footer class="band"><div class="in"><span class="lbl">Bitume · Charte v3 · logo et brand.json de Rahim · 3 nov. 2026 · TP Hack'Atlas, BUT MMI</span></div></footer>
