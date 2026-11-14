@@ -1,0 +1,57 @@
+{
+  "name": "bitume",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Carte collaborative des spots pour shooter voitures et motos, avec chat live par spot.",
+  "license": "MIT",
+  "author": "Rahim (https://github.com/withRen)",
+  "homepage": "https://github.com/withRen/bitume#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/withRen/bitume.git"
+  },
+  "bugs": {
+    "url": "https://github.com/withRen/bitume/issues"
+  },
+  "keywords": [
+    "react",
+    "vite",
+    "leaflet",
+    "socket.io",
+    "redux-toolkit",
+    "map",
+    "photography",
+    "cars",
+    "motorcycles"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "server": "node server/index.js",
+    "dev:all": "node server/index.js & vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.12.0",
+    "leaflet": "^1.9.4",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-leaflet": "^5.0.0",
+    "react-redux": "^9.3.0",
+    "react-router-dom": "^7.18.3",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "oxlint": "^1.81.0",
+    "vite": "^8.3.0"
+  }
+}
