@@ -1,0 +1,27 @@
+name: Proposer une fonctionnalité
+description: Une idée pour améliorer Bitume
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Problème
+      description: Quel besoin ou quelle frustration cette idée résout-elle ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Contexte
+      description: Maquettes, références, liens.

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/withRen/bitume/wiki
+    about: Architecture, flux de données et protocole Socket.io.
