@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HEURES, libelle, formatCoords } from '../data/constants';
-import { TypeTag, Statut } from './TypeTag';
+import TypeTag from './TypeTag';
+import Statut from './Statut';
 import Photo from './Photo';
 import Icon from './Icon';
 

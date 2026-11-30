@@ -944,6 +944,13 @@ legend.label {
   border-bottom: 1px dashed var(--ligne);
   padding: 4px 0;
 }
+.chat-typing {
+  padding: 6px 20px 0;
+  font-family: var(--f-data);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--beton);
+}
 .chat-form {
   display: flex;
   gap: 8px;

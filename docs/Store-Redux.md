@@ -7,7 +7,7 @@ Le store est créé dans `src/store.js` avec `configureStore` de Redux Toolkit. 
 | `spots` | tableau de spots | aucune (le serveur fait foi) | serveur, ou `seedSpots` hors ligne |
 | `garage` | tableau d'ids favoris | localStorage `bitume-garage` | utilisateur |
 | `user` | `{ pseudo, messages, depuis }` | localStorage `bitume-user` | utilisateur |
-| `presence` | `{ [spotId]: nombre }` | aucune | serveur (`presence:all`) |
+| `presence` | `{ [spotId]: nombre }` | aucune | serveur (`update_room_users`) |
 
 ## spots
 
@@ -55,7 +55,7 @@ socket.on('spots:init', (liste) => dispatch(setSpots(liste)));
 socket.on('spot:created', (spot) => dispatch(addSpot(spot)));
 socket.on('spot:updated', (spot) => dispatch(updateSpot(spot)));
 socket.on('spot:deleted', (id) => dispatch(removeSpot(id)));
-socket.on('presence:all', (p) => dispatch(setPresence(p)));
+socket.on('update_room_users', (p) => dispatch(setPresence(p)));
 ```
 
 Les messages de chat, eux, ne passent pas par Redux : ils vivent dans l'état local du composant `Chat` (voir [Chat en direct](Chat-en-direct.md)).

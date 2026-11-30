@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { retirerDuGarage } from '../features/garageSlice';
 import { TYPES, HEURES, libelle, formatDate } from '../data/constants';
-import { TypeTag } from '../components/TypeTag';
+import TypeTag from '../components/TypeTag';
 import Photo from '../components/Photo';
 
 // Type ou heure la plus fréquente dans une liste de spots

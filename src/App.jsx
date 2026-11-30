@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { socket } from './socket';
@@ -41,7 +41,7 @@ export default function App() {
     socket.on('spot:created', handleCreated);
     socket.on('spot:updated', handleUpdated);
     socket.on('spot:deleted', handleDeleted);
-    socket.on('presence:all', handlePresence);
+    socket.on('update_room_users', handlePresence);
     socket.connect();
 
     return () => {
@@ -51,16 +51,20 @@ export default function App() {
       socket.off('spot:created', handleCreated);
       socket.off('spot:updated', handleUpdated);
       socket.off('spot:deleted', handleDeleted);
-      socket.off('presence:all', handlePresence);
+      socket.off('update_room_users', handlePresence);
     };
   }, [dispatch]);
 
   // Petit message en bas de l'écran, effacé après 3,5 s
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   const handleNotify = (message) => {
     setToast({ id: Date.now(), message });
   };
-
-  const handleCloseToast = useCallback(() => setToast(null), []);
 
   const handleCenter = (coords, nouveauZoom) => {
     setCenter(coords);
@@ -95,7 +99,7 @@ export default function App() {
       </main>
 
       {!pseudo && <PseudoModal />}
-      {toast && <Toast key={toast.id} message={toast.message} onDone={handleCloseToast} />}
+      {toast && <Toast key={toast.id} message={toast.message} />}
     </div>
   );
 }

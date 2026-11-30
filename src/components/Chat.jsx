@@ -5,42 +5,87 @@ import { incrementMessages } from '../features/userSlice';
 import { formatHeure } from '../data/constants';
 import Icon from './Icon';
 
+// Message neutre affiché au centre du chat (arrivée / départ), comme dans le TP5
+const messageSysteme = (texte) => ({
+  id: `sys-${Date.now()}-${Math.random()}`,
+  system: true,
+  text: texte,
+  at: new Date().toISOString(),
+});
+
 // Chat live d'un spot (une room Socket.io par spot)
 export default function Chat({ spotId, pseudo, connecte, enLigne }) {
   const dispatch = useDispatch();
   const [messages, setMessages] = useState([]);
   const [texte, setTexte] = useState('');
+  const [typingUsers, setTypingUsers] = useState([]);
+  const typingTimeoutRef = useRef(null);
   const finRef = useRef(null);
 
-  // Rejoint la room du spot, écoute l'historique et les nouveaux messages
+  // Rejoint la room du spot et écoute les événements du serveur
   useEffect(() => {
     if (!connecte || !pseudo) return undefined;
 
     const handleHistory = (historique) => setMessages(historique);
-    const handleMessage = (message) => setMessages((prev) => [...prev, message]);
+    const handleReceiveMessage = (message) => setMessages((prev) => [...prev, message]);
+    const handleUserJoined = (nom) => setMessages((prev) => [...prev, messageSysteme(`${nom} a rejoint le spot`)]);
+    const handleUserLeft = (nom) => setMessages((prev) => [...prev, messageSysteme(`${nom} a quitté le spot`)]);
+    const handleUserTyping = ({ username }) => {
+      setTypingUsers((prev) => (prev.includes(username) ? prev : [...prev, username]));
+    };
+    const handleUserStopTyping = ({ username }) => {
+      setTypingUsers((prev) => prev.filter((nom) => nom !== username));
+    };
 
-    socket.on('chat:history', handleHistory);
-    socket.on('chat:message', handleMessage);
-    socket.emit('chat:join', { spotId, pseudo });
+    socket.on('message_history', handleHistory);
+    socket.on('receive_message', handleReceiveMessage);
+    socket.on('user_joined', handleUserJoined);
+    socket.on('user_left', handleUserLeft);
+    socket.on('user_typing', handleUserTyping);
+    socket.on('user_stop_typing', handleUserStopTyping);
+    socket.emit('join_room', { spotId, pseudo });
 
+    // Nettoyage au démontage : on quitte la room et on retire les écouteurs
     return () => {
-      socket.emit('chat:leave', { spotId });
-      socket.off('chat:history', handleHistory);
-      socket.off('chat:message', handleMessage);
+      clearTimeout(typingTimeoutRef.current);
+      socket.emit('stop_typing', { spotId, username: pseudo });
+      socket.emit('leave_room', { spotId });
+      socket.off('message_history', handleHistory);
+      socket.off('receive_message', handleReceiveMessage);
+      socket.off('user_joined', handleUserJoined);
+      socket.off('user_left', handleUserLeft);
+      socket.off('user_typing', handleUserTyping);
+      socket.off('user_stop_typing', handleUserStopTyping);
+      setTypingUsers([]);
     };
   }, [spotId, pseudo, connecte]);
 
   // Défile jusqu'au dernier message
   useEffect(() => {
     finRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages]);
+  }, [messages, typingUsers]);
+
+  // Saisie : on prévient les autres, puis stop_typing après 1,5 s sans frappe
+  const handleInputChange = (e) => {
+    setTexte(e.target.value);
+    if (!connecte) return;
+
+    socket.emit('typing', { spotId, username: pseudo });
+    clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit('stop_typing', { spotId, username: pseudo });
+    }, 1500);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!texte.trim() || !connecte) return;
-    socket.emit('chat:message', { spotId, pseudo, text: texte.trim() });
+    socket.emit('send_message', { spotId, pseudo, text: texte.trim() });
     dispatch(incrementMessages());
     setTexte('');
+
+    clearTimeout(typingTimeoutRef.current);
+    socket.emit('stop_typing', { spotId, username: pseudo });
   };
 
   return (
@@ -79,13 +124,21 @@ export default function Chat({ spotId, pseudo, connecte, enLigne }) {
         <div ref={finRef}></div>
       </div>
 
+      {typingUsers.length > 0 && (
+        <p className="chat-typing">
+          {typingUsers.length === 1
+            ? `${typingUsers[0]} est en train d'écrire...`
+            : `${typingUsers.join(', ')} sont en train d'écrire...`}
+        </p>
+      )}
+
       <form className="chat-form" onSubmit={handleSubmit}>
         <div className="field">
           <input
             id="chat-message"
             type="text"
             value={texte}
-            onChange={(e) => setTexte(e.target.value)}
+            onChange={handleInputChange}
             placeholder={connecte ? 'Ecrire un message' : 'Chat hors ligne'}
             disabled={!connecte}
             maxLength={500}
