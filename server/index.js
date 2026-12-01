@@ -61,23 +61,23 @@ const doitAnnoncer = (spotId, pseudo) => {
   return maintenant - avant > 10000;
 };
 
-// Nombre de personnes dans le chat de chaque spot, envoyé à tout le monde
+// Nombre de personnes dans le chat de chaque spot, envoyé à tout le monde (comme update_room_users du TP5)
 const diffuserPresence = () => {
-  const presence = {};
+  const roomUsers = {};
   db.spots.forEach((spot) => {
     const taille = io.sockets.adapter.rooms.get(room(spot.id))?.size ?? 0;
-    if (taille > 0) presence[spot.id] = taille;
+    if (taille > 0) roomUsers[spot.id] = taille;
   });
-  io.emit('presence:all', presence);
+  io.emit('update_room_users', roomUsers);
 };
 
-const messageSysteme = (spotId, text) => ({
-  id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-  system: true,
-  text,
-  at: new Date().toISOString(),
-  spotId,
-});
+// Annonce le départ seulement si la personne est restée plus de 2 s
+// (le double montage du StrictMode fait un join / leave / join immédiat en dev)
+const annoncerDepart = (socket, spotId) => {
+  if (socket.data.pseudo && Date.now() - (socket.data.arrivee ?? 0) > 2000) {
+    socket.to(room(spotId)).emit('user_left', socket.data.pseudo);
+  }
+};
 
 io.on('connection', (socket) => {
   socket.emit('spots:init', db.spots);
@@ -112,29 +112,33 @@ io.on('connection', (socket) => {
     diffuserPresence();
   });
 
-  // ----- Chat -----
-  socket.on('chat:join', ({ spotId, pseudo }) => {
+  // ----- Chat (mêmes événements que le TP5 : join_room, send_message, typing...) -----
+  socket.on('join_room', ({ spotId, pseudo }) => {
     // un seul chat à la fois par onglet
     if (socket.data.spotId && socket.data.spotId !== spotId) {
+      annoncerDepart(socket, socket.data.spotId);
       socket.leave(room(socket.data.spotId));
     }
     socket.data.spotId = spotId;
     socket.data.pseudo = String(pseudo ?? 'ANONYME').slice(0, 16);
+    socket.data.arrivee = Date.now();
     socket.join(room(spotId));
-    socket.emit('chat:history', db.messages[spotId] ?? []);
+    socket.emit('message_history', db.messages[spotId] ?? []);
     if (doitAnnoncer(spotId, socket.data.pseudo)) {
-      socket.to(room(spotId)).emit('chat:message', messageSysteme(spotId, `${socket.data.pseudo} a rejoint le spot`));
+      socket.to(room(spotId)).emit('user_joined', socket.data.pseudo);
     }
     diffuserPresence();
   });
 
-  socket.on('chat:leave', ({ spotId }) => {
+  socket.on('leave_room', ({ spotId }) => {
+    annoncerDepart(socket, spotId);
+    socket.to(room(spotId)).emit('user_stop_typing', { username: socket.data.pseudo });
     socket.leave(room(spotId));
     if (socket.data.spotId === spotId) socket.data.spotId = null;
     diffuserPresence();
   });
 
-  socket.on('chat:message', ({ spotId, pseudo, text }) => {
+  socket.on('send_message', ({ spotId, pseudo, text }) => {
     const contenu = String(text ?? '').trim().slice(0, 500);
     if (!contenu || !db.spots.some((s) => s.id === spotId)) return;
     const message = {
@@ -146,10 +150,25 @@ io.on('connection', (socket) => {
     };
     db.messages[spotId] = [...(db.messages[spotId] ?? []), message].slice(-MAX_MESSAGES);
     sauvegarder();
-    io.to(room(spotId)).emit('chat:message', message);
+    io.to(room(spotId)).emit('receive_message', message);
   });
 
-  socket.on('disconnect', diffuserPresence);
+  // Indicateur de saisie : envoyé aux autres membres de la room, pas à l'émetteur
+  socket.on('typing', ({ spotId, username }) => {
+    socket.to(room(spotId)).emit('user_typing', { username });
+  });
+
+  socket.on('stop_typing', ({ spotId, username }) => {
+    socket.to(room(spotId)).emit('user_stop_typing', { username });
+  });
+
+  socket.on('disconnect', () => {
+    if (socket.data.spotId) {
+      annoncerDepart(socket, socket.data.spotId);
+      socket.to(room(socket.data.spotId)).emit('user_stop_typing', { username: socket.data.pseudo });
+    }
+    diffuserPresence();
+  });
 });
 
 httpServer.listen(PORT, () => {

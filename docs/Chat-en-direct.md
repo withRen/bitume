@@ -10,17 +10,23 @@ Le chat est la brique collaborative du projet. Chaque spot a sa propre conversat
 sequenceDiagram
   participant C as Chat.jsx
   participant S as Serveur
-  C->>S: chat:join { spotId, pseudo }
-  S-->>C: chat:history [...]
-  S-->>Autres: chat:message (système) "X a rejoint le spot"
-  S-->>Tous: presence:all
-  C->>S: chat:message { spotId, pseudo, text }
-  S-->>Room: chat:message
+  C->>S: join_room { spotId, pseudo }
+  S-->>C: message_history [...]
+  S-->>Autres: user_joined "X"
+  S-->>Tous: update_room_users
+  C->>S: typing { spotId, username }
+  S-->>Autres: user_typing
+  C->>S: send_message { spotId, pseudo, text }
+  S-->>Room: receive_message
+  C->>S: stop_typing
   Note over C: au démontage
-  C->>S: chat:leave { spotId }
+  C->>S: leave_room { spotId }
+  S-->>Autres: user_left "X"
 ```
 
 Le `useEffect` dépend de `[spotId, pseudo, connecte]` : en changeant de spot, ou à la reconnexion au serveur, le composant quitte proprement l'ancienne room et rejoint la nouvelle. Les écouteurs sont retirés dans la fonction de nettoyage pour éviter les doublons.
+
+Comme dans le TP5, la saisie émet `typing`, et un minuteur `typingTimeoutRef` (`useRef` + `setTimeout`) émet `stop_typing` après 1,5 s sans frappe ou à l'envoi. Les autres voient « X est en train d'écrire... » au-dessus du champ. Les arrivées et départs (`user_joined`, `user_left`) s'affichent en message neutre au centre du fil.
 
 A l'envoi, le message n'est pas ajouté localement : il apparaît quand le serveur le renvoie à la room, comme chez les autres participants. Le compteur `user.messages` est incrémenté pour le garage.
 

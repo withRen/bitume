@@ -1,11 +1,5 @@
-import { useEffect } from 'react';
-
-export default function Toast({ message, onDone }) {
-  useEffect(() => {
-    const timer = setTimeout(onDone, 3500);
-    return () => clearTimeout(timer);
-  }, [onDone]);
-
+// Message temporaire en bas de l'écran (le minuteur est géré dans App.jsx)
+export default function Toast({ message }) {
   return (
     <div className="toast" role="status">
       {message}
