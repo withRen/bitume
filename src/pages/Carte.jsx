@@ -154,7 +154,7 @@ export default function Carte({ center, zoom, userPosition, onCenter, onUserPosi
         </div>
       ) : (
         <div className="carte-outils">
-          <SearchBar onResult={(coords) => onCenter(coords, 14)} onGeolocate={handleGeolocate} locating={locating} />
+          <SearchBar center={vue} onResult={onCenter} onGeolocate={handleGeolocate} locating={locating} />
           <TypeFilters value={filtre} onChange={setFiltre} />
         </div>
       )}

@@ -14,6 +14,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Suggestions de lieux sous la barre de recherche de la carte pendant la frappe (Photon), un clic recentre la carte. L'envoi du formulaire garde la recherche Nominatim.
 - Indicateur « X est en train d'écrire... » (`typing` / `stop_typing`) et annonce des départs dans le chat, comme demandé dans le TP5.
 
 ## [0.1.0] - 2026-11-14

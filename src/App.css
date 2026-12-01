@@ -466,9 +466,18 @@ legend.label {
   z-index: 500;
 }
 .searchbar {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.searchbar-liste {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 6px;
+  z-index: 2;
 }
 .searchbar-row {
   display: flex;
